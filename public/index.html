@@ -591,8 +591,8 @@
                     name="username"
                     type="text"
                     autocomplete="username"
-                    placeholder="กรอกชื่อผู้ใช้งาน"
-                    value="admin"
+                    placeholder="รหัสพนักงาน เช่น ODXXXXXX หรือ admin"
+                    value=""
                     class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/90 border border-slate-200 text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition shadow-sm"
                   />
                 </div>
@@ -644,7 +644,53 @@
               </button>
             </form>
 
+            <!-- GAS Web App URL Config (for GitHub Pages / Google Sheets Backend) -->
+            <div class="pt-3 border-t border-slate-200/70">
+              <button type="button" id="toggleGasConfigBtn" class="w-full text-[11px] text-slate-500 hover:text-blue-600 font-medium flex items-center justify-center gap-1 cursor-pointer">
+                <span>ตั้งค่า Google Apps Script (GAS) Backend URL</span>
+                <span id="gasStatusDot" class="inline-block w-2 h-2 rounded-full bg-slate-300"></span>
+              </button>
+              <div id="gasConfigBox" class="hidden mt-2.5 space-y-2">
+                <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg bg-white/90 border border-slate-200 text-slate-800 text-xs font-mono-code focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+                <div class="flex gap-2">
+                  <button type="button" id="saveGasUrlBtn" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer">บันทึก URL</button>
+                  <button type="button" id="clearGasUrlBtn" class="py-1.5 px-3 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">ล้างค่า</button>
+                </div>
+              </div>
             </div>
+
+            </div>
+
+          <!-- First-Time Password Registration View -->
+          <div id="register-view" class="hidden p-6 sm:p-7 space-y-4">
+            <div class="space-y-1 text-center">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-inner mb-2">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 dark-title">ลงทะเบียนตั้งรหัสผ่านใหม่</h3>
+              <p class="text-xs text-slate-600 dark-muted">
+                บัญชี <strong id="regUsernameLabel" class="text-blue-600">ODXXXXXX</strong> เข้าใช้งานครั้งแรก กรุณาตั้งรหัสผ่านใหม่ 6 ตัวขึ้นไป
+              </p>
+            </div>
+            <form id="register-form" class="space-y-3.5" novalidate>
+              <div class="space-y-1">
+                <label for="regNewPassword" class="block text-xs font-semibold text-slate-700 dark-label">รหัสผ่านใหม่ (6 ตัวขึ้นไป)</label>
+                <input id="regNewPassword" type="password" minlength="6" placeholder="กรอกรหัสผ่านใหม่ 6 ตัว" class="w-full px-3.5 py-2.5 rounded-xl bg-white/90 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+              </div>
+              <div class="space-y-1">
+                <label for="regConfirmPassword" class="block text-xs font-semibold text-slate-700 dark-label">ยืนยันรหัสผ่านใหม่</label>
+                <input id="regConfirmPassword" type="password" minlength="6" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" class="w-full px-3.5 py-2.5 rounded-xl bg-white/90 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+              </div>
+              <div id="reg-error-box" class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="reg-error-text"></span>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="regCancelBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm transition cursor-pointer">ย้อนกลับ</button>
+                <button id="regSubmitBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-700 hover:to-emerald-600 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition cursor-pointer">ยืนยันตั้งรหัสผ่าน</button>
+              </div>
+            </form>
+          </div>
 
           <!-- Signed-In Success State (Shown after valid login) -->
           <div id="success-view" class="hidden p-6 sm:p-7 space-y-5 text-center">
@@ -1921,11 +1967,44 @@
 
   <script>
     const STORAGE_KEY = 'idc4_fackrack_544_v4';
-    var isServerMode = window.location.protocol !== 'file:';
+    const GAS_URL_KEY = 'idc4_gas_url';
+    // หากต้องการฝัง URL ของ Google Apps Script Web App (.../exec) แบบถาวร ให้ใส่ในตัวแปรนี้:
+    const GAS_WEBAPP_URL = '';
+    function getGasUrl() {
+      try { return (GAS_WEBAPP_URL || localStorage.getItem(GAS_URL_KEY) || '').trim(); } catch (e) { return GAS_WEBAPP_URL.trim(); }
+    }
+    var isServerMode = window.location.protocol !== 'file:' || Boolean(getGasUrl());
     const TOKEN_KEY = 'idc4_token';
 
     async function apiRequest(url, options = {}) {
       const token = sessionStorage.getItem(TOKEN_KEY);
+      const gasUrl = getGasUrl();
+      if (gasUrl) {
+        let parsedBody = null;
+        if (options.body) {
+          try { parsedBody = JSON.parse(options.body); } catch (e) { parsedBody = options.body; }
+        }
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            route: url,
+            method: (options.method || 'GET').toUpperCase(),
+            token: token || '',
+            body: parsedBody
+          })
+        });
+        const payload = await res.json().catch(() => ({}));
+        const status = payload.status || res.status;
+        if (status === 401 && url !== '/api/login' && url !== '/api/register-password') {
+          sessionStorage.removeItem(TOKEN_KEY);
+          logoutUser(true);
+        }
+        if (!res.ok || payload.ok === false) {
+          throw new Error(payload.error || `HTTP ${status}`);
+        }
+        return payload.data !== undefined ? payload.data : payload;
+      }
       const res = await fetch(url, {
         ...options,
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) }
@@ -7270,12 +7349,64 @@
         }
         apiRequest('/api/login', { method: 'POST', body: JSON.stringify({ username: u, password: p }) })
           .then(res => {
+            if (res && res.requireRegister && res.registerToken) {
+              window._pendingRegToken = res.registerToken;
+              const lv = document.getElementById('login-view');
+              const rv = document.getElementById('register-view');
+              const lbl = document.getElementById('regUsernameLabel');
+              const np = document.getElementById('regNewPassword');
+              const cp = document.getElementById('regConfirmPassword');
+              const eb = document.getElementById('reg-error-box');
+              if (lbl) lbl.textContent = (res.user && res.user.displayName) ? `${res.user.username} (${res.user.displayName})` : u;
+              if (np) np.value = '';
+              if (cp) cp.value = '';
+              if (eb) { eb.classList.add('hidden'); eb.classList.remove('flex'); }
+              lv?.classList.add('hidden');
+              rv?.classList.remove('hidden');
+              np?.focus();
+              return;
+            }
             sessionStorage.setItem(TOKEN_KEY, res.token);
             if (passwordInput) passwordInput.value = '';
             completeLogin(res.user.username);
             syncWithServer();
           })
           .catch(err => showLoginError(err.message));
+      });
+
+      const regForm = document.getElementById('register-form');
+      const regErrBox = document.getElementById('reg-error-box');
+      const regErrTxt = document.getElementById('reg-error-text');
+      const showRegErr = msg => {
+        if (regErrTxt) regErrTxt.textContent = msg;
+        if (regErrBox) { regErrBox.classList.remove('hidden'); regErrBox.classList.add('flex'); }
+      };
+      document.getElementById('regCancelBtn')?.addEventListener('click', () => {
+        window._pendingRegToken = null;
+        document.getElementById('register-view')?.classList.add('hidden');
+        document.getElementById('login-view')?.classList.remove('hidden');
+      });
+      regForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const np = (document.getElementById('regNewPassword')?.value || '').trim();
+        const cp = (document.getElementById('regConfirmPassword')?.value || '').trim();
+        if (np.length < 6) return showRegErr('กรุณาตั้งรหัสผ่านใหม่ 6 ตัวอักษรขึ้นไป');
+        if (np !== cp) return showRegErr('รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน');
+        apiRequest('/api/register-password', {
+          method: 'POST',
+          body: JSON.stringify({ registerToken: window._pendingRegToken || '', newPassword: np })
+        })
+          .then(res => {
+            window._pendingRegToken = null;
+            document.getElementById('register-view')?.classList.add('hidden');
+            document.getElementById('login-view')?.classList.remove('hidden');
+            if (passwordInput) passwordInput.value = '';
+            sessionStorage.setItem(TOKEN_KEY, res.token);
+            completeLogin(res.user.username);
+            syncWithServer();
+            showToast('ตั้งรหัสผ่านใหม่และเข้ารหัสเรียบร้อยแล้ว');
+          })
+          .catch(err => showRegErr(err.message));
       });
     })();
     document.getElementById('hallTab2DBtn').addEventListener('click', () => setHallMode('2d'));
@@ -7423,6 +7554,39 @@
         }
       } catch (e) {}
       navigateTo('login', null, false);
+    })();
+
+    (function initGasConfigUI() {
+      const btn = document.getElementById('toggleGasConfigBtn');
+      const box = document.getElementById('gasConfigBox');
+      const inp = document.getElementById('gasUrlInput');
+      const dot = document.getElementById('gasStatusDot');
+      const saveBtn = document.getElementById('saveGasUrlBtn');
+      const clearBtn = document.getElementById('clearGasUrlBtn');
+      const refreshDot = () => {
+        const cur = getGasUrl();
+        if (inp) inp.value = cur;
+        if (dot) dot.className = `inline-block w-2 h-2 rounded-full ${cur ? 'bg-emerald-500' : 'bg-slate-300'}`;
+        isServerMode = window.location.protocol !== 'file:' || Boolean(cur);
+      };
+      refreshDot();
+      btn?.addEventListener('click', () => box?.classList.toggle('hidden'));
+      saveBtn?.addEventListener('click', () => {
+        const val = (inp?.value || '').trim();
+        try {
+          if (val) localStorage.setItem(GAS_URL_KEY, val);
+          else localStorage.removeItem(GAS_URL_KEY);
+        } catch (e) {}
+        refreshDot();
+        box?.classList.add('hidden');
+        showToast(val ? 'บันทึก GAS Web App URL แล้ว' : 'ล้างค่า GAS URL แล้ว');
+      });
+      clearBtn?.addEventListener('click', () => {
+        try { localStorage.removeItem(GAS_URL_KEY); } catch (e) {}
+        if (inp) inp.value = '';
+        refreshDot();
+        showToast('ล้างค่า GAS URL แล้ว');
+      });
     })();
   </script>
 </body>

@@ -4,7 +4,8 @@
   "description": "IDC4 Fackrack 42U (544 Racks) WebApp with Express & PostgreSQL",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node build.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
