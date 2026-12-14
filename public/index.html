@@ -372,6 +372,14 @@
 
     html.is-tablet button:not(.rack-u-btn):not([data-hall-rack]) { min-height: 38px; }
     html.is-tablet #hall3dViewport { height: 62vh !important; min-height: 440px !important; max-height: 620px !important; }
+
+    html.hall-3d-fs #dataHallPage > header { display: none !important; }
+    html.hall-3d-fs #hall3dViewport {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      flex: 1 1 0% !important;
+    }
   </style>
   <script>
     try {
@@ -921,10 +929,7 @@
           <!-- Top 6 Circular Summary Donut HUDs inside 3D Window -->
           <div id="hall3dSummaryHud" class="absolute top-3 left-3 right-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pointer-events-none z-10"></div>
 
-          <div id="hall3dTooltip" class="hidden fixed z-50 pointer-events-none bg-slate-950/95 text-white border border-sky-400/40 rounded-xl px-3 py-2 shadow-xl text-xs backdrop-blur-md max-w-[230px] sm:max-w-[290px] whitespace-normal">
-            <div id="hallTtTitle" class="font-bold font-mono-code text-sky-300 leading-snug"></div>
-            <div id="hallTtMeta" class="text-[11px] text-slate-200 mt-0.5 leading-snug"></div>
-          </div>
+
           <!-- Bottom Legend & Hint Overlay -->
           <div id="hall3dLegendOverlay" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
             <div class="bg-slate-950/85 backdrop-blur-md border border-sky-400/30 rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-slate-100 shadow-lg flex flex-wrap items-center gap-4">
@@ -940,6 +945,10 @@
         </div>
       </div>
 
+    </div>
+    <div id="hall3dTooltip" class="hidden fixed z-[70] pointer-events-none bg-slate-950/95 text-white border border-sky-400/40 rounded-xl px-3 py-2 shadow-xl text-xs backdrop-blur-md max-w-[220px] sm:max-w-[290px] whitespace-normal">
+      <div id="hallTtTitle" class="font-bold font-mono-code text-sky-300 leading-snug"></div>
+      <div id="hallTtMeta" class="text-[11px] text-slate-200 mt-0.5 leading-snug"></div>
     </div>
   </section>
 
@@ -6214,8 +6223,9 @@
       const vp = document.getElementById('hall3dViewport');
       const btn = document.getElementById('toggleHall3dFullscreenBtn');
       if (!pageEl || !mainEl || !sec || !vp || !btn) return;
+      document.documentElement.classList.toggle('hall-3d-fs', isHall3dFullscreen);
       if (isHall3dFullscreen) {
-        pageEl.className = 'fixed inset-0 z-50 flex flex-col overflow-hidden bg-slate-950';
+        pageEl.className = 'fixed inset-0 z-50 h-[100dvh] w-screen flex flex-col overflow-hidden bg-slate-950';
         mainEl.className = 'flex-1 min-h-0 w-full flex flex-col p-0';
         sec.className = 'bg-white flex-1 min-h-0 flex flex-col overflow-hidden rounded-none border-0';
         vp.className = 'relative flex-1 min-h-0 w-full select-none overflow-hidden';
@@ -6372,34 +6382,38 @@
         if (!tt) return;
         document.getElementById('hallTtTitle').textContent = title || '';
         document.getElementById('hallTtMeta').textContent = meta || '';
+        tt.style.left = '0px';
+        tt.style.top = '0px';
         tt.classList.remove('hidden');
-        const w = tt.offsetWidth || 200;
-        const h = tt.offsetHeight || 52;
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        const ttRect = tt.getBoundingClientRect();
+        const w = ttRect.width || tt.offsetWidth || 200;
+        const h = ttRect.height || tt.offsetHeight || 52;
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const vh = document.documentElement.clientHeight || window.innerHeight;
         let left, top;
         if (isTap) {
-          if (clientX + w / 2 > vw - 8) {
+          if (clientX + w / 2 > vw - 10) {
             left = clientX - w - 8;
-          } else if (clientX - w / 2 < 8) {
+          } else if (clientX - w / 2 < 10) {
             left = clientX + 8;
           } else {
             left = clientX - w / 2;
           }
-          top = clientY - h - 8;
-          if (top < 8) top = clientY + 10;
-          if (top + h > vh - 8) top = clientY - h - 8;
+          top = clientY - h - 10;
+          if (top < 10) top = clientY + 12;
+          if (top + h > vh - 10) top = clientY - h - 10;
         } else {
           left = clientX + 6;
           top = clientY + 6;
-          if (left + w > vw - 8) left = clientX - w - 6;
-          if (top + h > vh - 8) top = clientY - h - 6;
+          if (left + w > vw - 10) left = clientX - w - 6;
+          if (top + h > vh - 10) top = clientY - h - 6;
         }
-        left = Math.max(8, Math.min(left, vw - w - 8));
-        top = Math.max(8, Math.min(top, vh - h - 8));
+        left = Math.max(10, Math.min(left, vw - w - 10));
+        top = Math.max(10, Math.min(top, vh - h - 10));
         tt.style.left = `${Math.round(left)}px`;
         tt.style.top = `${Math.round(top)}px`;
       }
+      window.showHallTooltipAt = showHallTooltipAt;
 
       function getMeshScreenTop(mesh, rect, fallbackX, fallbackY) {
         if (!mesh || typeof THREE === 'undefined') return { x: fallbackX, y: fallbackY };
@@ -7593,11 +7607,35 @@
       const hm = document.getElementById('exportHall2DMenu');
       if (hm) hm.classList.add('hidden');
     });
+    let selectedHall2DBtn = null;
     document.getElementById('dataHallPage').addEventListener('click', e => {
       const btn = e.target.closest('[data-hall-rack]');
       if (btn) {
-        state.selectedRackId = btn.dataset.hallRack;
-        showToast(`เลือก ${btn.dataset.hallRack} (ดับเบิลคลิกเพื่อเปิดหน้า Facerack)`);
+        const rackId = btn.dataset.hallRack;
+        state.selectedRackId = rackId;
+        if (selectedHall2DBtn && selectedHall2DBtn !== btn) {
+          selectedHall2DBtn.classList.remove('ring-2', 'ring-sky-400', 'z-10', 'relative');
+        }
+        btn.classList.add('ring-2', 'ring-sky-400', 'z-10', 'relative');
+        selectedHall2DBtn = btn;
+
+        const rk = state.rackMap[rackId];
+        const usageMap = getRackUsageMap();
+        const info = usageMap[rackId] || { usedU: 0, count: 0 };
+        const st = getRackPowerStatus(info);
+        const stText = st === 'empty' ? 'ว่าง' : st === 'inactive' ? 'ไม่ใช้งาน' : st === 'full' ? 'เต็ม' : 'ใช้งาน';
+        const title = rk && rk.name ? `${rackId} · ${rk.name}` : rackId;
+        const meta = `${info.usedU}/42U (${info.count} เครื่อง) · ${stText} (แตะ 2 ครั้งเปิดตู้)`;
+        const r = btn.getBoundingClientRect();
+        const cx = e.clientX || (r.left + r.width / 2);
+        const cy = e.clientY || (r.top + r.height / 2);
+        if (typeof window.showHallTooltipAt === 'function') {
+          window.showHallTooltipAt(cx, cy, title, meta, true);
+        } else {
+          showToast(`เลือก ${title} (แตะ 2 ครั้งเพื่อเปิดหน้า Facerack)`);
+        }
+      } else if (!e.target.closest('#hall3dCanvas')) {
+        document.getElementById('hall3dTooltip')?.classList.add('hidden');
       }
     });
     document.getElementById('dataHallPage').addEventListener('dblclick', e => {
