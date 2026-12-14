@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-14T03:26:43.897Z -->
+<!-- Built by npm run build at 2026-12-14T03:37:30.368Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -922,9 +922,9 @@
           <!-- Top 6 Circular Summary Donut HUDs inside 3D Window -->
           <div id="hall3dSummaryHud" class="absolute top-3 left-3 right-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pointer-events-none z-10"></div>
 
-          <div id="hall3dTooltip" class="hidden fixed z-50 pointer-events-none bg-slate-950/90 text-white border border-sky-400/30 rounded-xl px-3.5 py-2 shadow-xl text-xs backdrop-blur-md">
-            <div id="hallTtTitle" class="font-bold font-mono-code text-sky-300"></div>
-            <div id="hallTtMeta" class="text-[11px] text-slate-300 mt-0.5"></div>
+          <div id="hall3dTooltip" class="hidden fixed z-50 pointer-events-none bg-slate-950/95 text-white border border-sky-400/40 rounded-xl px-3 py-2 shadow-xl text-xs backdrop-blur-md max-w-[230px] sm:max-w-[290px] whitespace-normal">
+            <div id="hallTtTitle" class="font-bold font-mono-code text-sky-300 leading-snug"></div>
+            <div id="hallTtMeta" class="text-[11px] text-slate-200 mt-0.5 leading-snug"></div>
           </div>
           <!-- Bottom Legend & Hint Overlay -->
           <div id="hall3dLegendOverlay" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
@@ -6368,16 +6368,47 @@
       hoverHighlight.visible = false;
       scene.add(hoverHighlight);
 
-      function showHallTooltipAt(clientX, clientY, title, meta) {
+      function showHallTooltipAt(clientX, clientY, title, meta, isTap = false) {
         const tt = document.getElementById('hall3dTooltip');
         if (!tt) return;
         document.getElementById('hallTtTitle').textContent = title || '';
         document.getElementById('hallTtMeta').textContent = meta || '';
-        const left = Math.max(10, Math.min(clientX + 12, window.innerWidth - 230));
-        const top = Math.max(10, Math.min(clientY - 56, window.innerHeight - 90));
-        tt.style.left = `${left}px`;
-        tt.style.top = `${top}px`;
         tt.classList.remove('hidden');
+        const w = tt.offsetWidth || 200;
+        const h = tt.offsetHeight || 52;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let left, top;
+        if (isTap) {
+          left = clientX - w / 2;
+          top = clientY - h - 14;
+          if (top < 10) top = clientY + 18;
+        } else {
+          left = clientX + 14;
+          top = clientY + 14;
+          if (left + w > vw - 10) left = clientX - w - 12;
+          if (top + h > vh - 10) top = clientY - h - 12;
+        }
+        left = Math.max(8, Math.min(left, vw - w - 8));
+        top = Math.max(8, Math.min(top, vh - h - 8));
+        tt.style.left = `${Math.round(left)}px`;
+        tt.style.top = `${Math.round(top)}px`;
+      }
+
+      function getMeshScreenTop(mesh, rect, fallbackX, fallbackY) {
+        if (!mesh || typeof THREE === 'undefined') return { x: fallbackX, y: fallbackY };
+        try {
+          const pos = new THREE.Vector3();
+          mesh.getWorldPosition(pos);
+          pos.y += 1.25;
+          pos.project(camera);
+          return {
+            x: rect.left + (pos.x * 0.5 + 0.5) * rect.width,
+            y: rect.top + (-pos.y * 0.5 + 0.5) * rect.height
+          };
+        } catch (e) {
+          return { x: fallbackX, y: fallbackY };
+        }
       }
 
       function pickHallAt(clientX, clientY, isTap = false) {
@@ -6398,14 +6429,16 @@
           const info = hitMesh.userData;
           canvas.style.cursor = 'pointer';
           const title = info.rackName ? `${info.rackCode} · ${info.rackName}` : info.rackCode;
-          const meta = `${info.usedU}/42U (${info.count} เครื่อง) · ${info.statusText || ''}${isTap ? ' · แตะ 2 ครั้งเพื่อเปิดตู้' : ''}`;
-          showHallTooltipAt(clientX, clientY, title, meta);
+          const meta = `${info.usedU}/42U (${info.count} เครื่อง) · ${info.statusText || ''}${isTap ? ' (แตะ 2 ครั้งเปิดตู้)' : ''}`;
+          const anchor = isTap ? getMeshScreenTop(hitMesh, rect, clientX, clientY) : { x: clientX, y: clientY };
+          showHallTooltipAt(anchor.x, anchor.y, title, meta, isTap);
         } else if (infraHits.length > 0) {
           hoveredHallMesh = null;
           hoverHighlight.visible = false;
           const info = infraHits[0].object.userData;
           canvas.style.cursor = 'default';
-          showHallTooltipAt(clientX, clientY, info.title || '', info.meta || '');
+          const anchor = isTap ? getMeshScreenTop(infraHits[0].object, rect, clientX, clientY) : { x: clientX, y: clientY };
+          showHallTooltipAt(anchor.x, anchor.y, info.title || '', info.meta || '', isTap);
         } else {
           hoveredHallMesh = null;
           hoverHighlight.visible = false;
