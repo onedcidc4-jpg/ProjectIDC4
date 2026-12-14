@@ -6379,14 +6379,21 @@
         const vh = window.innerHeight;
         let left, top;
         if (isTap) {
-          left = clientX - w / 2;
-          top = clientY - h - 14;
-          if (top < 10) top = clientY + 18;
+          if (clientX + w / 2 > vw - 8) {
+            left = clientX - w - 8;
+          } else if (clientX - w / 2 < 8) {
+            left = clientX + 8;
+          } else {
+            left = clientX - w / 2;
+          }
+          top = clientY - h - 8;
+          if (top < 8) top = clientY + 10;
+          if (top + h > vh - 8) top = clientY - h - 8;
         } else {
-          left = clientX + 14;
-          top = clientY + 14;
-          if (left + w > vw - 10) left = clientX - w - 12;
-          if (top + h > vh - 10) top = clientY - h - 12;
+          left = clientX + 6;
+          top = clientY + 6;
+          if (left + w > vw - 8) left = clientX - w - 6;
+          if (top + h > vh - 8) top = clientY - h - 6;
         }
         left = Math.max(8, Math.min(left, vw - w - 8));
         top = Math.max(8, Math.min(top, vh - h - 8));
@@ -6429,14 +6436,14 @@
           canvas.style.cursor = 'pointer';
           const title = info.rackName ? `${info.rackCode} · ${info.rackName}` : info.rackCode;
           const meta = `${info.usedU}/42U (${info.count} เครื่อง) · ${info.statusText || ''}${isTap ? ' (แตะ 2 ครั้งเปิดตู้)' : ''}`;
-          const anchor = isTap ? getMeshScreenTop(hitMesh, rect, clientX, clientY) : { x: clientX, y: clientY };
+          const anchor = { x: clientX, y: clientY };
           showHallTooltipAt(anchor.x, anchor.y, title, meta, isTap);
         } else if (infraHits.length > 0) {
           hoveredHallMesh = null;
           hoverHighlight.visible = false;
           const info = infraHits[0].object.userData;
           canvas.style.cursor = 'default';
-          const anchor = isTap ? getMeshScreenTop(infraHits[0].object, rect, clientX, clientY) : { x: clientX, y: clientY };
+          const anchor = { x: clientX, y: clientY };
           showHallTooltipAt(anchor.x, anchor.y, info.title || '', info.meta || '', isTap);
         } else {
           hoveredHallMesh = null;
