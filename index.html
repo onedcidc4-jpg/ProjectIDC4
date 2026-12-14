@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-14T03:03:19.538Z -->
+<!-- Built by npm run build at 2026-12-14T03:26:43.897Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -900,6 +900,10 @@
               <i data-lucide="tag" class="w-3.5 h-3.5"></i>
               <span>ป้ายชื่อห้อง: เปิด</span>
             </button>
+            <button id="toggleHallHudBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 transition cursor-pointer" title="ซ่อน/แสดงไอคอนและแถบคำอธิบายบนจอ 3D">
+              <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+              <span>ซ่อนไอคอน</span>
+            </button>
             <button id="toggleHall3dFullscreenBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 transition" title="ขยายเต็มจอ / ย่อขนาดเดิม (Esc)">
               <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
               <span>เต็มจอ</span>
@@ -909,6 +913,12 @@
         <div id="hall3dViewport" class="relative h-[740px] w-full select-none overflow-hidden" style="background: radial-gradient(circle at 50% 42%, #0a1f44 0%, #051129 58%, #020814 100%);">
           <canvas id="hall3dCanvas" style="touch-action: none;" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
+          <!-- Floating Hide/Show Icons Toggle inside 3D Viewport (Mobile-friendly) -->
+          <button id="toggleHallHudFloatBtn" type="button" class="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 text-slate-100 border border-slate-700/80 text-xs font-semibold shadow-lg backdrop-blur-md transition cursor-pointer" title="ซ่อน/แสดงไอคอนบนผัง 3D">
+            <i data-lucide="eye-off" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>ซ่อนไอคอน</span>
+          </button>
+
           <!-- Top 6 Circular Summary Donut HUDs inside 3D Window -->
           <div id="hall3dSummaryHud" class="absolute top-3 left-3 right-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pointer-events-none z-10"></div>
 
@@ -917,7 +927,7 @@
             <div id="hallTtMeta" class="text-[11px] text-slate-300 mt-0.5"></div>
           </div>
           <!-- Bottom Legend & Hint Overlay -->
-          <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+          <div id="hall3dLegendOverlay" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
             <div class="bg-slate-950/85 backdrop-blur-md border border-sky-400/30 rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-slate-100 shadow-lg flex flex-wrap items-center gap-4">
               <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-slate-950 border border-slate-400"></span>ว่าง (0U)</span>
               <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>ใช้งาน (1–41U)</span>
@@ -925,7 +935,7 @@
               <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-orange-500"></span>ไม่ใช้งาน (1–42U)</span>
             </div>
             <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-slate-200 shadow-lg">
-              ลากเพื่อหมุน · เลื่อนลูกกลิ้งเพื่อซูม · ชี้ดูรายละเอียด · <strong class="text-sky-400">ดับเบิลคลิกที่ตู้เพื่อเปิดหน้า Facerack</strong>
+              แตะ 1 ครั้งดูชื่อ Rack · 1 นิ้วลากหมุน · 2 นิ้วถ่าง/หุบซูม · <strong class="text-sky-400">แตะ 2 ครั้งเปิดหน้า Facerack</strong>
             </div>
           </div>
         </div>
@@ -6329,7 +6339,10 @@
       const hallGroup = new THREE.Group();
       scene.add(hallGroup);
 
-      const orbit = { theta: 0.48, phi: 0.92, radius: 34, curTheta: 0.48, curPhi: 0.92, curRadius: 34, dragging: false, moved: false, lastX: 0, lastY: 0 };
+      const orbit = { theta: 0.48, phi: 0.92, radius: 34, curTheta: 0.48, curPhi: 0.92, curRadius: 34, dragging: false, pinching: false, moved: false, lastX: 0, lastY: 0, downX: 0, downY: 0 };
+      const activePointers = new Map();
+      let lastPinchDist = 0;
+
       function updateCam(instant = false) {
         orbit.phi = Math.max(0.08, Math.min(1.48, orbit.phi));
         orbit.radius = Math.max(12, Math.min(92, orbit.radius));
@@ -6355,30 +6368,24 @@
       hoverHighlight.visible = false;
       scene.add(hoverHighlight);
 
-      canvas.addEventListener('pointerdown', e => {
-        orbit.dragging = true;
-        orbit.moved = false;
-        orbit.lastX = e.clientX;
-        orbit.lastY = e.clientY;
-      });
-      window.addEventListener('pointerup', () => { orbit.dragging = false; });
-      attachPinchZoom(canvas, delta => { orbit.radius += delta; });
+      function showHallTooltipAt(clientX, clientY, title, meta) {
+        const tt = document.getElementById('hall3dTooltip');
+        if (!tt) return;
+        document.getElementById('hallTtTitle').textContent = title || '';
+        document.getElementById('hallTtMeta').textContent = meta || '';
+        const left = Math.max(10, Math.min(clientX + 12, window.innerWidth - 230));
+        const top = Math.max(10, Math.min(clientY - 56, window.innerHeight - 90));
+        tt.style.left = `${left}px`;
+        tt.style.top = `${top}px`;
+        tt.classList.remove('hidden');
+      }
 
-      canvas.addEventListener('pointermove', e => {
+      function pickHallAt(clientX, clientY, isTap = false) {
+        if (!hall3dCtx) return;
         const rect = canvas.getBoundingClientRect();
-        if (orbit.dragging) {
-          const dx = e.clientX - orbit.lastX;
-          const dy = e.clientY - orbit.lastY;
-          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) orbit.moved = true;
-          orbit.lastX = e.clientX;
-          orbit.lastY = e.clientY;
-          orbit.theta -= dx * 0.006;
-          orbit.phi -= dy * 0.006;
-          document.getElementById('hall3dTooltip').classList.add('hidden');
-          return;
-        }
-        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        if (!rect.width || !rect.height) return;
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(hall3dCtx.meshes, false);
         const infraHits = hits.length === 0 && hall3dCtx.infraMeshes ? raycaster.intersectObjects(hall3dCtx.infraMeshes, false) : [];
@@ -6390,26 +6397,98 @@
           hoverHighlight.visible = true;
           const info = hitMesh.userData;
           canvas.style.cursor = 'pointer';
-          document.getElementById('hallTtTitle').textContent = info.rackName ? `${info.rackCode} · ${info.rackName}` : info.rackCode;
-          document.getElementById('hallTtMeta').textContent = `${info.usedU}/42U (${info.count} เครื่อง) · ${info.statusText || ''}`;
-          tt.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 220)}px`;
-          tt.style.top = `${Math.min(e.clientY + 14, window.innerHeight - 80)}px`;
-          tt.classList.remove('hidden');
+          const title = info.rackName ? `${info.rackCode} · ${info.rackName}` : info.rackCode;
+          const meta = `${info.usedU}/42U (${info.count} เครื่อง) · ${info.statusText || ''}${isTap ? ' · แตะ 2 ครั้งเพื่อเปิดตู้' : ''}`;
+          showHallTooltipAt(clientX, clientY, title, meta);
         } else if (infraHits.length > 0) {
           hoveredHallMesh = null;
           hoverHighlight.visible = false;
           const info = infraHits[0].object.userData;
           canvas.style.cursor = 'default';
-          document.getElementById('hallTtTitle').textContent = info.title || '';
-          document.getElementById('hallTtMeta').textContent = info.meta || '';
-          tt.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 220)}px`;
-          tt.style.top = `${Math.min(e.clientY + 14, window.innerHeight - 80)}px`;
-          tt.classList.remove('hidden');
+          showHallTooltipAt(clientX, clientY, info.title || '', info.meta || '');
         } else {
           hoveredHallMesh = null;
           hoverHighlight.visible = false;
           canvas.style.cursor = 'grab';
-          tt.classList.add('hidden');
+          if (tt) tt.classList.add('hidden');
+        }
+      }
+
+      function getTwoPointerDist() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size >= 2) {
+          orbit.dragging = false;
+          orbit.pinching = true;
+          orbit.moved = true;
+          lastPinchDist = getTwoPointerDist();
+          return;
+        }
+        orbit.dragging = true;
+        orbit.pinching = false;
+        orbit.moved = false;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        orbit.downX = e.clientX;
+        orbit.downY = e.clientY;
+      });
+
+      function endPointer(e) {
+        const wasPinching = orbit.pinching;
+        const wasMoved = orbit.moved;
+        activePointers.delete(e.pointerId);
+        if (activePointers.size >= 2) {
+          lastPinchDist = getTwoPointerDist();
+          return;
+        }
+        if (activePointers.size === 1) {
+          orbit.dragging = false;
+          lastPinchDist = 0;
+          return;
+        }
+        const shouldPickTap = !wasPinching && !wasMoved && e.target === canvas;
+        orbit.dragging = false;
+        orbit.pinching = false;
+        lastPinchDist = 0;
+        if (shouldPickTap) {
+          pickHallAt(e.clientX, e.clientY, true);
+        }
+      }
+
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+
+      canvas.addEventListener('pointermove', e => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (activePointers.size >= 2 || orbit.pinching) {
+          const dist = getTwoPointerDist();
+          if (lastPinchDist > 0 && dist > 0) {
+            orbit.radius = Math.max(12, Math.min(92, orbit.radius + (lastPinchDist - dist) * 0.055));
+          }
+          lastPinchDist = dist;
+          document.getElementById('hall3dTooltip')?.classList.add('hidden');
+          return;
+        }
+        if (orbit.dragging) {
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          if (Math.hypot(e.clientX - orbit.downX, e.clientY - orbit.downY) > 7) orbit.moved = true;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+          orbit.theta -= dx * 0.006;
+          orbit.phi -= dy * 0.006;
+          if (orbit.moved) document.getElementById('hall3dTooltip')?.classList.add('hidden');
+          return;
+        }
+        if (e.pointerType !== 'touch') {
+          pickHallAt(e.clientX, e.clientY, false);
         }
       });
 
@@ -6481,6 +6560,36 @@
           if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         });
       }
+
+      let hideHallHudIcons = false;
+      function syncHallHudButtons() {
+        const legendEl = document.getElementById('hall3dLegendOverlay');
+        const summaryEl = document.getElementById('hall3dSummaryHud');
+        if (legendEl) legendEl.classList.toggle('hidden', hideHallHudIcons);
+        if (summaryEl) summaryEl.classList.toggle('hidden', hideHallHudIcons || !showHallRoomLabels);
+        const iconName = hideHallHudIcons ? 'eye' : 'eye-off';
+        const label = hideHallHudIcons ? 'แสดงไอคอน' : 'ซ่อนไอคอน';
+        const hudBtn = document.getElementById('toggleHallHudBtn');
+        if (hudBtn) {
+          hudBtn.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5"></i><span>${label}</span>`;
+          hudBtn.className = hideHallHudIcons
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition cursor-pointer'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 transition cursor-pointer';
+        }
+        const floatBtn = document.getElementById('toggleHallHudFloatBtn');
+        if (floatBtn) {
+          floatBtn.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5 text-sky-400"></i><span>${label}</span>`;
+        }
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      }
+      document.getElementById('toggleHallHudBtn')?.addEventListener('click', () => {
+        hideHallHudIcons = !hideHallHudIcons;
+        syncHallHudButtons();
+      });
+      document.getElementById('toggleHallHudFloatBtn')?.addEventListener('click', () => {
+        hideHallHudIcons = !hideHallHudIcons;
+        syncHallHudButtons();
+      });
 
       const fsBtn = document.getElementById('toggleHall3dFullscreenBtn');
       if (fsBtn) fsBtn.addEventListener('click', () => setHall3dFullscreen(!isHall3dFullscreen));
