@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-14T03:00:58.403Z -->
+<!-- Built by npm run build at 2026-12-14T03:03:19.538Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -359,7 +359,7 @@
     html.is-mobile #hall3dViewport { height: 54vh !important; min-height: 340px !important; max-height: 480px !important; }
     html.is-mobile #hall3dSummaryHud { display: none !important; }
     html.is-mobile #facerackPage { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
-    html.is-mobile .idc4-mobile-bar {
+    html.is-mobile.has-active-session.on-facerack .idc4-mobile-bar {
       display: flex;
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -377,7 +377,8 @@
   <script>
     try {
       var _s = sessionStorage.getItem('idc4_session_v1');
-      if (_s) {
+      var _t = sessionStorage.getItem('idc4_token');
+      if (_s && _t) {
         var _d = JSON.parse(_s);
         if (_d && _d.username && (Date.now() - (_d.lastActive || 0) < 3600000)) {
           document.documentElement.classList.add('has-active-session');
@@ -5307,7 +5308,19 @@
       }
     }
 
+    function isAuthenticatedSession() {
+      if (!currentUser || !currentUser.username) return false;
+      try {
+        if (isServerMode && !sessionStorage.getItem(TOKEN_KEY)) return false;
+      } catch (e) { return false; }
+      return true;
+    }
+
     function navigateTo(page, phase = null, pushHistory = true) {
+      if (page !== 'login' && !isAuthenticatedSession()) {
+        page = 'login';
+        pushHistory = false;
+      }
       if (phase === 1 || phase === 2) {
         currentPhase = 1;
         const pRacks = getPhaseRacks(currentPhase);
@@ -5318,8 +5331,12 @@
       }
       if (page !== 'hall' && isHall3dFullscreen) setHall3dFullscreen(false);
       currentPage = page;
-      if (page === 'login') document.documentElement.classList.remove('has-active-session');
-      else document.documentElement.classList.add('has-active-session');
+      if (page === 'login') {
+        document.documentElement.classList.remove('has-active-session', 'on-facerack');
+      } else {
+        document.documentElement.classList.add('has-active-session');
+        document.documentElement.classList.toggle('on-facerack', page === 'facerack');
+      }
       document.getElementById('loginPage').classList.toggle('hidden', page !== 'login');
       document.getElementById('menuPage').classList.toggle('hidden', page !== 'menu');
       document.getElementById('dataHallPage').classList.toggle('hidden', page !== 'hall');
@@ -5338,17 +5355,17 @@
       }
 
       if (page === 'menu') {
-        document.getElementById('menuUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : 'staff'}`;
+        document.getElementById('menuUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         renderMenuPage();
       } else if (page === 'upsi') {
-        document.getElementById('upsiUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : 'staff'}`;
+        document.getElementById('upsiUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         document.getElementById('upsiPhaseBadge').textContent = `Phase ${currentPhase}`;
         renderUpsiPage();
       } else if (page === 'upsDetail') {
-        document.getElementById('upsDetailUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : 'staff'}`;
+        document.getElementById('upsDetailUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         renderUpsDetailPage(currentUpsiId);
       } else if (page === 'hall') {
-        document.getElementById('hallUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : 'staff'}`;
+        document.getElementById('hallUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         document.getElementById('hallPhaseBadge').textContent = `Phase ${currentPhase}`;
         renderDataHall();
         if (hallMode === '3d') {
@@ -5358,7 +5375,7 @@
           });
         }
       } else if (page === 'facerack') {
-        document.getElementById('facerackUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : 'staff'}`;
+        document.getElementById('facerackUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         document.getElementById('facerackPhaseBadge').textContent = `Phase ${currentPhase}`;
         renderAll();
         if (viewMode === '3d') {
@@ -7474,15 +7491,21 @@
     });
     document.getElementById('menuDeviceBadge')?.addEventListener('click', cycleDeviceMode);
     document.getElementById('mobNavRackBtn')?.addEventListener('click', () => {
+      if (!isAuthenticatedSession()) { navigateTo('login', null, false); return; }
       document.getElementById('rack3dCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     document.getElementById('mobNavAddBtn')?.addEventListener('click', () => {
+      if (!isAuthenticatedSession()) { navigateTo('login', null, false); return; }
       if (typeof openAddDeviceModal === 'function') openAddDeviceModal(1, 'Front'); else document.getElementById('addDeviceModal')?.classList.remove('hidden');
     });
     document.getElementById('mobNavUpsBtn')?.addEventListener('click', () => {
+      if (!isAuthenticatedSession()) { navigateTo('login', null, false); return; }
       document.getElementById('sumUpsList')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-    document.getElementById('mobNavHallBtn')?.addEventListener('click', () => navigateTo('hall', currentPhase));
+    document.getElementById('mobNavHallBtn')?.addEventListener('click', () => {
+      if (!isAuthenticatedSession()) { navigateTo('login', null, false); return; }
+      navigateTo('hall', currentPhase);
+    });
     syncWithServer();
 
     // Idle activity tracker + 60-minute auto-logout
