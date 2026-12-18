@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-18T20:13:08.658Z -->
+<!-- Built by npm run build at 2026-12-18T20:27:26.909Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -1563,11 +1563,7 @@
         </div>
         <div id="kpiRackCode" class="mt-1 text-base font-bold font-mono-code text-slate-900 truncate">-</div>
         <div id="kpiRackZone" class="text-[11px] text-slate-500 mt-0.5 truncate">-</div>
-        <input id="rackCustomNameInput" type="text" placeholder="เพิ่ม/แก้ไขชื่อตู้ Rack..." class="mt-1.5 w-full px-2 py-1 text-xs font-medium border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 text-slate-800" />
-        <button id="openRackMetaModalBtn" type="button" class="mt-1.5 w-full inline-flex items-center justify-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-400/30 transition cursor-pointer">
-          <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
-          <span>จัดการชื่อ Rack &amp; Power Source</span>
-        </button>
+        <input id="rackCustomNameInput" type="text" readonly tabindex="-1" placeholder="-" title="แสดงชื่อตู้ (แก้ไขได้ที่เมนูจัดการชื่อ Rack & ไฟ ด้านซ้าย)" class="mt-1.5 w-full px-2 py-1 text-xs font-medium border border-slate-200/70 rounded-md bg-slate-50/70 text-slate-800 cursor-default select-text focus:outline-none pointer-events-none" />
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
@@ -1798,11 +1794,11 @@
         <div class="px-4 pt-3 pb-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex items-center gap-2 bg-slate-900/80 border border-sky-400/25 rounded-lg px-3 py-1.5">
             <label for="rackPowerSourceAInput" class="text-xs font-bold text-sky-300 whitespace-nowrap">Power Source A</label>
-            <input id="rackPowerSourceAInput" type="text" placeholder="เช่น PL1A3-1-1" class="w-full px-2.5 py-1 text-xs font-mono-code rounded border border-slate-600 bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="rackPowerSourceAInput" type="text" readonly tabindex="-1" placeholder="-" title="แสดงค่า Power Source A (แก้ไขได้ที่เมนูจัดการชื่อ Rack & ไฟ ด้านซ้าย)" class="w-full px-2.5 py-1 text-xs font-mono-code rounded border border-slate-700/80 bg-slate-950/60 text-slate-100 cursor-default select-text focus:outline-none pointer-events-none" />
           </div>
           <div class="flex items-center gap-2 bg-slate-900/80 border border-sky-400/25 rounded-lg px-3 py-1.5">
             <label for="rackPowerSourceBInput" class="text-xs font-bold text-sky-300 whitespace-nowrap">Power Source B</label>
-            <input id="rackPowerSourceBInput" type="text" placeholder="เช่น PL1A3-1-1" class="w-full px-2.5 py-1 text-xs font-mono-code rounded border border-slate-600 bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="rackPowerSourceBInput" type="text" readonly tabindex="-1" placeholder="-" title="แสดงค่า Power Source B (แก้ไขได้ที่เมนูจัดการชื่อ Rack & ไฟ ด้านซ้าย)" class="w-full px-2.5 py-1 text-xs font-mono-code rounded border border-slate-700/80 bg-slate-950/60 text-slate-100 cursor-default select-text focus:outline-none pointer-events-none" />
           </div>
         </div>
 
@@ -4268,29 +4264,7 @@
         }, 350);
       }
     }
-    document.getElementById('rackPowerSourceAInput').addEventListener('input', handlePowerSourceInput);
-    document.getElementById('rackPowerSourceBInput').addEventListener('input', handlePowerSourceInput);
-
-    document.getElementById('rackCustomNameInput').addEventListener('input', e => {
-      if (!state.rackNames) state.rackNames = {};
-      const val = e.target.value.trim();
-      if (val) state.rackNames[state.selectedRackId] = val;
-      else delete state.rackNames[state.selectedRackId];
-      saveState();
-      const rk = state.rackMap[state.selectedRackId];
-      if (rk) {
-        document.getElementById('kpiRackCode').textContent = val ? `${rk.rackCode} (${val})` : rk.rackCode;
-        const badge3d = document.getElementById('rack3dBadge');
-        if (badge3d) badge3d.textContent = val ? `${rk.rackCode} (${val}) · 60×200×100 cm` : `${rk.rackCode} · 60×200×100 cm`;
-      }
-      if (isServerMode) {
-        clearTimeout(window._rkNameTimer);
-        const rId = state.selectedRackId;
-        window._rkNameTimer = setTimeout(() => {
-          apiRequest(`/api/racks/${encodeURIComponent(rId)}/name`, { method: 'PATCH', body: JSON.stringify({ rackName: val }) }).catch(err => saveFailed('บันทึกชื่อตู้', err));
-        }, 350);
-      }
-    });
+    // Rack name and Power Source A/B are display-only here; edit via sidebar "จัดการชื่อ Rack & ไฟ" modal.
 
     document.getElementById('rackWeightInput').addEventListener('input', e => {
       const val = parseFloat(e.target.value);
@@ -8742,7 +8716,6 @@
     }
 
     document.getElementById('dpOpenRackMetaBtn')?.addEventListener('click', () => openRackMetaModal(state.selectedRackId));
-    document.getElementById('openRackMetaModalBtn')?.addEventListener('click', () => openRackMetaModal(state.selectedRackId));
     document.getElementById('closeRackMetaModalBtn')?.addEventListener('click', () => {
       document.getElementById('rackMetaModal')?.classList.add('hidden');
     });
