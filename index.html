@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-18T20:35:46.473Z -->
+<!-- Built by npm run build at 2026-12-18T20:48:31.426Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -1039,6 +1039,25 @@
               </div>
               <div id="menuDesktopSparkline" class="mt-4 pt-2"></div>
             </div>
+          </div>
+
+          <!-- Row 4: Customer List & Rack Location Grid -->
+          <div class="dp-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+              <div>
+                <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+                  <span>รายชื่อลูกค้า &amp; Location Rack</span>
+                  <span id="dpCustomerGridBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">0 ราย · 0 ตู้</span>
+                </h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">คลิกที่ป้าย Location Rack ของลูกค้าเพื่อเปิดหน้า Fackrack ตู้นั้นทันที</p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="dpCustomerGridFilter" type="text" placeholder="กรองชื่อลูกค้า, รหัส, Zone, Rack..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#0d192c] border border-slate-700/80 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <div id="menuDesktopCustomerGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -5763,6 +5782,7 @@
           <path d="M 0 46 C 30 32, 55 58, 90 42 C 125 26, 150 56, 185 38 C 215 22, 238 40, 260 18" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" />
         </svg>`;
 
+      renderDesktopCustomerGrid(pRacks, usageMap);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -8376,6 +8396,101 @@
     document.getElementById('menuDesktopSidebarLogoutBtn')?.addEventListener('click', () => logoutUser(false));
     document.getElementById('menuDesktopDeviceBadge')?.addEventListener('click', cycleDeviceMode);
     document.getElementById('menuSidebarToggleBtn')?.addEventListener('click', toggleDesktopSidebarHidden);
+
+    function renderDesktopCustomerGrid(pRacksArg, usageMapArg) {
+      const gridEl = document.getElementById('menuDesktopCustomerGrid');
+      const badgeEl = document.getElementById('dpCustomerGridBadge');
+      if (!gridEl) return;
+      const pRacks = pRacksArg || getPhaseRacks(1);
+      const usageMap = usageMapArg || getRackUsageMap();
+      const q = (document.getElementById('dpCustomerGridFilter')?.value || '').trim().toLowerCase();
+
+      const rackById = state.rackMap || Object.fromEntries(pRacks.map(r => [r.id, r]));
+      const custMap = new Map();
+
+      // Aggregate customer -> racks from active devices
+      (state.devices || []).forEach(d => {
+        const rawName = String(d.customerName || '').trim();
+        if (!rawName) return;
+        const rk = rackById[d.rackId];
+        if (!rk) return;
+        const key = rawName.toLowerCase();
+        if (!custMap.has(key)) {
+          custMap.set(key, {
+            name: rawName,
+            customerNo: String(d.customerNo || '').trim(),
+            racks: new Map(),
+            deviceCount: 0
+          });
+        }
+        const entry = custMap.get(key);
+        if (!entry.customerNo && d.customerNo) entry.customerNo = String(d.customerNo).trim();
+        entry.deviceCount += 1;
+        if (!entry.racks.has(rk.id)) {
+          const info = usageMap[rk.id];
+          const usedU = info && info.uSet ? info.uSet.size : 0;
+          const rName = (state.rackNames && state.rackNames[rk.id]) || '';
+          entry.racks.set(rk.id, {
+            id: rk.id,
+            rackCode: rk.rackCode || rk.id,
+            rackName: rName,
+            areaLabel: rk.areaLabel || '',
+            rowLabel: rk.rowLabel || '',
+            usedU,
+            devCount: 0
+          });
+        }
+        entry.racks.get(rk.id).devCount += 1;
+      });
+
+      const allCustomers = [...custMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'th'));
+      const totalUniqueRacks = new Set();
+      allCustomers.forEach(c => c.racks.forEach((_, id) => totalUniqueRacks.add(id)));
+
+      const filtered = allCustomers.filter(c => {
+        if (!q) return true;
+        const racksText = [...c.racks.values()].map(r => `${r.id} ${r.rackCode} ${r.rackName} ${r.areaLabel} ${r.rowLabel}`).join(' ');
+        return `${c.name} ${c.customerNo} ${racksText}`.toLowerCase().includes(q);
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = q
+          ? `แสดง ${filtered.length} / ${allCustomers.length} ราย · ${totalUniqueRacks.size} ตู้`
+          : `${allCustomers.length} ราย · ${totalUniqueRacks.size} ตู้`;
+      }
+
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 border border-dashed border-slate-700/70 rounded-xl bg-[#0d192c]/40">${
+          allCustomers.length === 0
+            ? 'ยังไม่มีข้อมูลลูกค้าในอุปกรณ์ — เมื่อเพิ่มอุปกรณ์ที่มีชื่อลูกค้า รายชื่อและตำแหน่ง Rack จะแสดงที่นี่อัตโนมัติ'
+            : `ไม่พบลูกค้าหรือ Rack ที่ตรงกับ "${escapeHTML(q)}"`
+        }</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(c => {
+        const rackList = [...c.racks.values()].sort((a, b) => a.id.localeCompare(b.id));
+        const pills = rackList.map(r => {
+          const titleParts = [r.id, r.rackName ? `(${r.rackName})` : '', `${r.areaLabel} · ${r.rowLabel}`, `${r.devCount} เครื่อง · ${r.usedU}/42U`].filter(Boolean).join(' ');
+          return `<button type="button" data-dp-open-rack="${escapeHTML(r.id)}" title="${escapeHTML(titleParts)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/30 text-[11px] font-mono-code text-sky-200 transition cursor-pointer">
+            <span class="font-semibold">${escapeHTML(r.rackCode)}</span>
+            ${r.rackName ? `<span class="text-slate-300 font-sans truncate max-w-[90px]">· ${escapeHTML(r.rackName)}</span>` : ''}
+            <span class="text-[10px] text-emerald-300">${r.usedU}U</span>
+          </button>`;
+        }).join('');
+        return `<div class="p-3 rounded-xl bg-[#162640]/75 border border-slate-800 hover:border-sky-500/40 transition flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-100 truncate" title="${escapeHTML(c.name)}">${escapeHTML(c.name)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate">${c.customerNo ? `รหัส: ${escapeHTML(c.customerNo)} · ` : ''}${rackList.length} ตู้ · ${c.deviceCount} เครื่อง</div>
+            </div>
+            <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">${rackList.length} Rack</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${pills}</div>
+        </div>`;
+      }).join('');
+    }
+    document.getElementById('dpCustomerGridFilter')?.addEventListener('input', () => renderDesktopCustomerGrid());
 
     function handleDpShellClick(e) {
       const navBtn = e.target.closest('[data-dp-nav]');
