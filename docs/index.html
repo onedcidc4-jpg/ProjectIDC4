@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-18T20:27:26.909Z -->
+<!-- Built by npm run build at 2026-12-18T20:35:46.473Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -845,9 +845,6 @@
           <div class="text-[11px] text-sky-400 font-medium truncate">Data Center Portal</div>
         </div>
       </div>
-      <button id="dpSidebarCloseBtn" type="button" title="ซ่อนแถบเมนู Dashboard" class="w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
-        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
-      </button>
     </div>
 
     <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
@@ -4243,27 +4240,6 @@
       }
     });
 
-    function handlePowerSourceInput() {
-      if (!state.rackPowerSources) state.rackPowerSources = {};
-      const rId = state.selectedRackId;
-      const aVal = document.getElementById('rackPowerSourceAInput').value.trim();
-      const bVal = document.getElementById('rackPowerSourceBInput').value.trim();
-      state.rackPowerSources[rId] = { a: aVal, b: bVal };
-      saveState();
-      const hudPsAEl = document.getElementById('hud3dPsA');
-      const hudPsBEl = document.getElementById('hud3dPsB');
-      if (hudPsAEl) hudPsAEl.textContent = aVal || '-';
-      if (hudPsBEl) hudPsBEl.textContent = bVal || '-';
-      if (isServerMode) {
-        clearTimeout(window._rkPsTimer);
-        window._rkPsTimer = setTimeout(() => {
-          apiRequest(`/api/racks/${encodeURIComponent(rId)}/power-sources`, {
-            method: 'PATCH',
-            body: JSON.stringify({ powerSourceA: aVal, powerSourceB: bVal })
-          }).catch(err => saveFailed('บันทึก Power Source', err));
-        }, 350);
-      }
-    }
     // Rack name and Power Source A/B are display-only here; edit via sidebar "จัดการชื่อ Rack & ไฟ" modal.
 
     document.getElementById('rackWeightInput').addEventListener('input', e => {
@@ -4297,6 +4273,7 @@
     document.getElementById('clearSearchBtn').addEventListener('click', () => {
       state.search = '';
       document.getElementById('searchInput').value = '';
+      document.getElementById('facerackSearchResults')?.classList.add('hidden');
       renderAll();
     });
 
@@ -8396,11 +8373,9 @@
         if (typeof resize3D === 'function') resize3D();
       }, 240);
     }
-    document.getElementById('menuDesktopLogoutBtn')?.addEventListener('click', () => logoutUser(false));
     document.getElementById('menuDesktopSidebarLogoutBtn')?.addEventListener('click', () => logoutUser(false));
     document.getElementById('menuDesktopDeviceBadge')?.addEventListener('click', cycleDeviceMode);
     document.getElementById('menuSidebarToggleBtn')?.addEventListener('click', toggleDesktopSidebarHidden);
-    document.getElementById('dpSidebarCloseBtn')?.addEventListener('click', toggleDesktopSidebarHidden);
 
     function handleDpShellClick(e) {
       const navBtn = e.target.closest('[data-dp-nav]');
@@ -8620,9 +8595,6 @@
       document.getElementById('facerackSearchResults')?.classList.add('hidden');
       openRackFromHall(btn.dataset.frSearchRack);
       setTimeout(syncDpRackSelectors, 30);
-    });
-    document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
-      document.getElementById('facerackSearchResults')?.classList.add('hidden');
     });
 
     // === Rack Name & Power Source Manager ===
