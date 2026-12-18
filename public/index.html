@@ -901,7 +901,7 @@
         <span id="dpToggleSidebarLabel">ซ่อนเมนู</span>
       </button>
       <div class="relative flex-1 min-w-0">
-        <input id="menuDesktopSearchInput" type="text" placeholder="ค้นหาตู้ Rack เช่น R01-01..." class="w-full h-9 pl-3.5 pr-9 rounded-lg bg-[#162640] border border-slate-700/70 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 transition" />
+        <input id="menuDesktopSearchInput" type="text" placeholder="ค้นหาชื่อ Rack / ชื่อลูกค้า เช่น R01-01..." class="w-full h-9 pl-3.5 pr-9 rounded-lg bg-[#162640] border border-slate-700/70 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 transition" />
         <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <div id="menuDesktopSearchResults" class="hidden absolute left-0 right-0 top-10 z-50 bg-[#0f1c31] border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
       </div>
@@ -8398,25 +8398,82 @@
     document.getElementById('dpGlobalSidebar')?.addEventListener('click', handleDpShellClick);
     document.getElementById('dpGlobalTopbar')?.addEventListener('click', handleDpShellClick);
     document.getElementById('menuDesktopView')?.addEventListener('click', handleDpShellClick);
-    document.getElementById('menuDesktopSearchInput')?.addEventListener('input', (e) => {
-      const q = (e.target.value || '').trim().toUpperCase();
+    function searchDesktopRacks(rawQuery) {
+      const q = (rawQuery || '').trim().toLowerCase();
+      if (!q) return [];
+      const usageMap = typeof getRackUsageMap === 'function' ? getRackUsageMap() : {};
+      const devMetaByRack = {};
+      (state.devices || []).forEach(d => {
+        if (!d || !d.rackId) return;
+        if (!devMetaByRack[d.rackId]) devMetaByRack[d.rackId] = [];
+        devMetaByRack[d.rackId].push(
+          `${d.customerName || ''} ${d.customerNo || ''} ${d.serialNumber || ''} ${d.vendorModel || ''}`.toLowerCase()
+        );
+      });
+      const results = [];
+      for (const r of (state.racks || [])) {
+        const rackName = typeof getRackName === 'function' ? getRackName(r.id) : ((state.rackNames && state.rackNames[r.id]) || '');
+        const info = usageMap[r.id];
+        const custLabel = (info && typeof getRackCustomerLabel === 'function') ? getRackCustomerLabel(info) : '';
+        const areaTxt = r.areaLabel || '';
+        const hayRack = `${r.id || ''} ${r.rackCode || ''} ${rackName} ${custLabel} ${areaTxt}`.toLowerCase();
+        const devHays = devMetaByRack[r.id] || [];
+        const matched = hayRack.includes(q) || devHays.some(h => h.includes(q));
+        if (matched) {
+          results.push({
+            id: r.id,
+            rackName,
+            custLabel,
+            areaLabel: areaTxt,
+            usedU: info && info.uSet ? info.uSet.size : 0
+          });
+          if (results.length >= 16) break;
+        }
+      }
+      return results;
+    }
+
+    function renderDesktopSearchResults(query) {
       const box = document.getElementById('menuDesktopSearchResults');
       if (!box) return;
+      const q = (query || '').trim();
       if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-      const matches = (state.racks || []).filter(r =>
-        (r.id && r.id.toUpperCase().includes(q)) || (r.name && r.name.toUpperCase().includes(q))
-      ).slice(0, 12);
+      const matches = searchDesktopRacks(q);
       if (!matches.length) {
-        box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400">ไม่พบตู้ Rack ที่ค้นหา</div>';
+        box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400">ไม่พบชื่อ Rack หรือลูกค้าที่ค้นหา</div>';
       } else {
-        box.innerHTML = matches.map(r => `
-          <button type="button" data-dp-search-rack="${r.id}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
-            <span class="font-mono-code font-bold text-sky-300">${escapeHTML(r.id)}</span>
-            <span class="text-slate-400 truncate">${escapeHTML(r.name || r.areaLabel || '')}</span>
-          </button>
-        `).join('');
+        box.innerHTML = matches.map(m => {
+          const subtitle = [m.rackName, m.custLabel].filter(Boolean).join(' · ') || m.areaLabel;
+          return `
+            <button type="button" data-dp-search-rack="${m.id}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0">
+                <div class="font-mono-code font-bold text-sky-300 truncate">${escapeHTML(m.id)}</div>
+                <div class="text-[11px] text-slate-300 truncate">${escapeHTML(subtitle)}</div>
+              </div>
+              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${m.usedU}/42U</span>
+            </button>
+          `;
+        }).join('');
       }
       box.classList.remove('hidden');
+    }
+
+    const dpSearchInputEl = document.getElementById('menuDesktopSearchInput');
+    dpSearchInputEl?.addEventListener('input', (e) => renderDesktopSearchResults(e.target.value));
+    dpSearchInputEl?.addEventListener('focus', (e) => {
+      if ((e.target.value || '').trim()) renderDesktopSearchResults(e.target.value);
+    });
+    dpSearchInputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const matches = searchDesktopRacks(e.target.value);
+        if (matches.length > 0) {
+          document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
+          openRackFromHall(matches[0].id);
+        }
+      } else if (e.key === 'Escape') {
+        document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
+      }
     });
     document.getElementById('dpExportHallBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();
