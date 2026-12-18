@@ -380,6 +380,56 @@
       max-height: none !important;
       flex: 1 1 0% !important;
     }
+
+    /* === Desktop Menu Dashboard (Deposito-style dark theme) === */
+    #menuDesktopView { display: none; }
+    #menuMobileView { display: block; }
+    html.is-desktop #menuDesktopView {
+      display: flex;
+      min-height: 100vh;
+      background: #17233b;
+      color: #e2e8f0;
+    }
+    html.is-desktop #menuMobileView { display: none; }
+    #menuDesktopView .dp-sidebar {
+      width: 244px;
+      min-width: 244px;
+      background: #0d192b;
+      border-right: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s ease, min-width 0.2s ease;
+    }
+    #menuDesktopView.sidebar-collapsed .dp-sidebar {
+      width: 72px;
+      min-width: 72px;
+    }
+    #menuDesktopView.sidebar-collapsed .dp-hide-collapsed { display: none !important; }
+    #menuDesktopView.sidebar-collapsed .dp-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    #menuDesktopView .dp-card {
+      background: #0f1c31;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px -12px rgba(2, 8, 23, 0.65);
+    }
+    #menuDesktopView .dp-nav-active {
+      background: #1a2d4c;
+      color: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.22);
+    }
+    #menuDesktopView .dp-tile {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    #menuDesktopView .dp-tile:hover {
+      transform: scale(1.35);
+      filter: brightness(1.18);
+      z-index: 2;
+      position: relative;
+    }
   </style>
   <script>
     try {
@@ -747,6 +797,174 @@
 
   <!-- ================= PAGE 1.5: MAIN MENU (PHASE 1 & 2) ================= -->
   <section id="menuPage" class="hidden min-h-screen idc4-bg-app">
+    <!-- ===== DESKTOP MENU VIEW (Deposito-style dark dashboard) ===== -->
+    <div id="menuDesktopView">
+      <aside class="dp-sidebar shrink-0">
+        <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-800/80">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-sky-900/40">
+            <i data-lucide="server" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="dp-hide-collapsed min-w-0">
+            <div class="text-base font-extrabold tracking-wide text-white leading-tight">INET-IDC4</div>
+            <div class="text-[11px] text-sky-400 font-medium truncate">Data Center Portal</div>
+          </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+          <button type="button" data-dp-action="dashboard" class="dp-nav-item dp-nav-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-400 shrink-0"></i>
+            <span class="dp-hide-collapsed flex-1 text-left">Dashboard</span>
+            <i data-lucide="chevron-down" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+          <div class="dp-hide-collapsed pl-8 pr-2 py-1 space-y-1 text-xs">
+            <button type="button" data-dp-action="dashboard" class="w-full flex items-center gap-2 py-1.5 text-sky-300 font-semibold cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span>ภาพรวม Phase 1</span>
+            </button>
+            <button type="button" data-dp-hall-mode="2d" class="w-full flex items-center gap-2 py-1.5 text-slate-400 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+              <span>Layout 2D</span>
+            </button>
+            <button type="button" data-dp-hall-mode="3d" class="w-full flex items-center gap-2 py-1.5 text-slate-400 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+              <span>Layout 3D</span>
+            </button>
+          </div>
+
+          <div class="dp-hide-collapsed pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">เมนูหลัก</div>
+
+          <button type="button" data-menu-nav="hall" data-menu-phase="1" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-blue-400 shrink-0"></i>
+            <span class="dp-hide-collapsed flex-1 text-left">Layout Phase 1</span>
+            <i data-lucide="chevron-right" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-500"></i>
+          </button>
+
+          <button type="button" data-menu-nav="facerack" data-menu-phase="1" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+            <i data-lucide="server" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span class="dp-hide-collapsed flex-1 text-left">Fackrack Phase 1</span>
+            <i data-lucide="chevron-right" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-500"></i>
+          </button>
+
+          <button type="button" data-menu-nav="upsi" data-menu-phase="1" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span class="dp-hide-collapsed flex-1 text-left">ระบบจ่ายไฟ UPSI</span>
+            <i data-lucide="chevron-right" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-500"></i>
+          </button>
+
+          <div class="dp-hide-collapsed pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">ระบบ</div>
+
+          <button type="button" id="menuDesktopSidebarLogoutBtn" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+            <span class="dp-hide-collapsed flex-1 text-left">ออกจากระบบ</span>
+          </button>
+        </nav>
+
+        <div class="dp-hide-collapsed px-4 py-3.5 border-t border-slate-800/80 text-[11px] text-slate-500">
+          <div class="font-semibold text-slate-400">INET-IDC4 Dashboard</div>
+          <div>Phase 1 · 544 Racks</div>
+        </div>
+      </aside>
+
+      <div class="flex-1 min-w-0 flex flex-col">
+        <!-- Top Bar -->
+        <header class="h-16 px-5 bg-[#0d192b]/95 border-b border-slate-800/80 flex items-center justify-between gap-4 shrink-0">
+          <div class="flex items-center gap-3 min-w-0 flex-1 max-w-md">
+            <button id="menuSidebarToggleBtn" type="button" title="ย่อ/ขยายเมนูด้านข้าง" class="w-9 h-9 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 flex items-center justify-center text-sky-300 transition shrink-0 cursor-pointer">
+              <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+            <div class="relative flex-1 min-w-0">
+              <input id="menuDesktopSearchInput" type="text" placeholder="ค้นหาตู้ Rack เช่น R01-01..." class="w-full h-9 pl-3.5 pr-9 rounded-lg bg-[#162640] border border-slate-700/70 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 transition" />
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <div id="menuDesktopSearchResults" class="hidden absolute left-0 right-0 top-10 z-50 bg-[#0f1c31] border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-menu-nav="hall" data-menu-phase="1" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-blue-600/30 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
+              Layout 2D/3D
+            </button>
+            <button type="button" data-menu-nav="facerack" data-menu-phase="1" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-emerald-600/30 border border-slate-700/70 text-emerald-300 text-xs font-semibold transition cursor-pointer">
+              Fackrack 42U
+            </button>
+            <button id="menuDesktopDeviceBadge" type="button" title="สลับโหมดหน้าจอ (Auto / มือถือ / แท็บเล็ต / คอมพิวเตอร์)" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
+              <span id="menuDesktopDeviceLabel">💻 คอมพิวเตอร์</span>
+            </button>
+            <div class="h-9 px-3 rounded-lg bg-[#162640] border border-slate-700/70 flex items-center gap-2 text-xs text-slate-200">
+              <span class="w-5 h-5 rounded-full bg-indigo-500/30 border border-indigo-400/50 flex items-center justify-center text-[10px] font-bold text-indigo-200">
+                <i data-lucide="user" class="w-3 h-3"></i>
+              </span>
+              <span id="menuDesktopUserBadge" class="font-semibold">ผู้ใช้: -</span>
+            </div>
+            <button id="menuDesktopLogoutBtn" type="button" class="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dashboard Main Body -->
+        <div class="flex-1 p-5 space-y-5 overflow-y-auto">
+          <!-- Row 1: 4 KPI Stat Cards -->
+          <div id="menuDesktopKpiGrid" class="grid grid-cols-4 gap-4"></div>
+
+          <!-- Row 2: Zone Utilization Line Chart & Status Grouped Bar Chart -->
+          <div class="grid grid-cols-12 gap-4">
+            <div class="dp-card col-span-6 p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-100">อัตราใช้งานรายโซน (Zone Utilization %)</h3>
+                <span class="text-[11px] font-medium text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-0.5 rounded-full">Phase 1</span>
+              </div>
+              <div id="menuDesktopZoneLineChart" class="flex-1 min-h-[190px] flex items-center justify-center"></div>
+            </div>
+
+            <div class="dp-card col-span-6 p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-100">สถานะตู้ Rack แยกตามโซน</h3>
+                <div class="flex items-center gap-3 text-[11px] text-slate-300">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>ใช้งาน</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violet-400"></span>ว่าง</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>ไม่ใช้งาน</span>
+                </div>
+              </div>
+              <div id="menuDesktopZoneBarChart" class="flex-1 min-h-[190px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Row 3: Section Overview (Rack Grid) & Summary Overview -->
+          <div class="grid grid-cols-12 gap-4">
+            <div class="dp-card col-span-8 p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-100">Section Overview (544 Racks)</h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">คลิกที่ช่องตู้เพื่อเปิดหน้า Fackrack ตู้นั้นทันที</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] text-slate-300">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-[#f8efe0]"></span>ว่าง</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-400"></span>ใช้งาน</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-rose-500"></span>เต็ม</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-amber-400"></span>ไม่ใช้งาน</span>
+                </div>
+              </div>
+              <div id="menuDesktopSectionGrid" class="space-y-3 overflow-x-auto pb-1"></div>
+            </div>
+
+            <div class="dp-card col-span-4 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-bold text-slate-100">Rack Overview</h3>
+                  <button type="button" data-menu-nav="hall" data-menu-phase="1" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer">เปิดผัง</button>
+                </div>
+                <div id="menuDesktopOverviewStats" class="grid grid-cols-2 gap-3 text-xs"></div>
+              </div>
+              <div id="menuDesktopSparkline" class="mt-4 pt-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MOBILE / TABLET MENU VIEW (Original design preserved) ===== -->
+    <div id="menuMobileView">
     <header class="bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -820,6 +1038,7 @@
           </div>
         </button>
       </div>
+    </div>
     </div>
   </section>
 
@@ -907,6 +1126,10 @@
               <i data-lucide="tag" class="w-3.5 h-3.5"></i>
               <span>ป้ายชื่อห้อง: เปิด</span>
             </button>
+            <button id="toggleHallDragModeBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 transition cursor-pointer" title="สลับโหมดลาก: หมุนมุมมอง / เลื่อนผังซ้าย-ขวา-ขึ้น-ลง">
+              <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i>
+              <span>ลาก: หมุน</span>
+            </button>
             <button id="toggleHallHudBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 transition cursor-pointer" title="ซ่อน/แสดงไอคอนและแถบคำอธิบายบนจอ 3D">
               <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
               <span>ซ่อนไอคอน</span>
@@ -920,11 +1143,17 @@
         <div id="hall3dViewport" class="relative h-[740px] w-full select-none overflow-hidden" style="background: radial-gradient(circle at 50% 42%, #0a1f44 0%, #051129 58%, #020814 100%);">
           <canvas id="hall3dCanvas" style="touch-action: none;" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-          <!-- Floating Hide/Show Icons Toggle inside 3D Viewport (Mobile-friendly) -->
-          <button id="toggleHallHudFloatBtn" type="button" class="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 text-slate-100 border border-slate-700/80 text-xs font-semibold shadow-lg backdrop-blur-md transition cursor-pointer" title="ซ่อน/แสดงไอคอนบนผัง 3D">
-            <i data-lucide="eye-off" class="w-3.5 h-3.5 text-sky-400"></i>
-            <span>ซ่อนไอคอน</span>
-          </button>
+          <!-- Floating Mobile Controls inside 3D Viewport -->
+          <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+            <button id="toggleHallDragFloatBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 text-slate-100 border border-slate-700/80 text-xs font-semibold shadow-lg backdrop-blur-md transition cursor-pointer" title="สลับโหมด: หมุน / เลื่อนผัง">
+              <i data-lucide="rotate-3d" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>หมุน</span>
+            </button>
+            <button id="toggleHallHudFloatBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 text-slate-100 border border-slate-700/80 text-xs font-semibold shadow-lg backdrop-blur-md transition cursor-pointer" title="ซ่อน/แสดงไอคอนบนผัง 3D">
+              <i data-lucide="eye-off" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span>ซ่อนไอคอน</span>
+            </button>
+          </div>
 
           <!-- Top 6 Circular Summary Donut HUDs inside 3D Window -->
           <div id="hall3dSummaryHud" class="absolute top-3 left-3 right-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pointer-events-none z-10"></div>
@@ -939,16 +1168,19 @@
               <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-orange-500"></span>ไม่ใช้งาน (1–42U)</span>
             </div>
             <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-slate-200 shadow-lg">
-              แตะ 1 ครั้งดูชื่อ Rack · 1 นิ้วลากหมุน · 2 นิ้วถ่าง/หุบซูม · <strong class="text-sky-400">แตะ 2 ครั้งเปิดหน้า Facerack</strong>
+              ลากซ้ายหมุน · คลิกขวา/2 นิ้ว/ปุ่มเลื่อน เพื่อขยับซ้าย-ขวา-ขึ้น-ลง · แตะ 1 ครั้งดูชื่อ · <strong class="text-sky-400">แตะ 2 ครั้งเปิดตู้</strong>
             </div>
           </div>
         </div>
       </div>
 
     </div>
-    <div id="hall3dTooltip" class="hidden fixed z-[70] pointer-events-none bg-slate-950/95 text-white border border-sky-400/40 rounded-xl px-3 py-2 shadow-xl text-xs backdrop-blur-md max-w-[220px] sm:max-w-[290px] whitespace-normal">
+    <div id="hall3dTooltip" class="hidden fixed z-[70] pointer-events-none bg-slate-950/95 text-white border border-sky-400/40 rounded-xl px-3 py-2 shadow-xl text-xs backdrop-blur-md max-w-[230px] sm:max-w-[290px] whitespace-normal">
       <div id="hallTtTitle" class="font-bold font-mono-code text-sky-300 leading-snug"></div>
       <div id="hallTtMeta" class="text-[11px] text-slate-200 mt-0.5 leading-snug"></div>
+      <button id="hallTtZoomBtn" type="button" class="hidden pointer-events-auto mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold shadow transition cursor-pointer">
+        <span>🔍 ซูมเข้าตู้นี้</span>
+      </button>
     </div>
   </section>
 
@@ -5242,6 +5474,204 @@
             </div>
           </div>`;
       }).join('');
+
+      renderMenuDesktopDashboard(usageMap);
+    }
+
+    function renderMenuDesktopDashboard(usageMap) {
+      const kpiEl = document.getElementById('menuDesktopKpiGrid');
+      const lineEl = document.getElementById('menuDesktopZoneLineChart');
+      const barEl = document.getElementById('menuDesktopZoneBarChart');
+      const secEl = document.getElementById('menuDesktopSectionGrid');
+      const ovEl = document.getElementById('menuDesktopOverviewStats');
+      const spEl = document.getElementById('menuDesktopSparkline');
+      if (!kpiEl || !lineEl || !barEl || !secEl || !ovEl || !spEl) return;
+
+      const pRacks = getPhaseRacks(1);
+      const pDevs = getPhaseDevices(1);
+      const total = pRacks.length || 544;
+      let usedCount = 0, activeCount = 0, inactiveCount = 0, fullCount = 0, totalUsedU = 0;
+
+      const zones = [
+        { key: 'dc_z1', label: 'Zone 1' },
+        { key: 'dc_z2', label: 'Zone 2' },
+        { key: 'net1', label: 'NETW-1' },
+        { key: 'net2', label: 'NETW-2' },
+        { key: 'tel1', label: 'TELCO-1' },
+        { key: 'tel2', label: 'TELCO-2' }
+      ];
+      const zStats = zones.map(z => ({ ...z, total: 0, active: 0, empty: 0, inactive: 0, full: 0 }));
+      const zMap = {};
+      zStats.forEach(z => { zMap[z.key] = z; });
+
+      pRacks.forEach(r => {
+        const info = usageMap[r.id] || { uSet: new Set(), onlineCount: 0, usedU: 0 };
+        const st = getRackPowerStatus(info);
+        const zs = zMap[r.areaKey];
+        if (zs) zs.total++;
+        totalUsedU += (info.uSet ? info.uSet.size : (info.usedU || 0));
+        if (st === 'empty') {
+          if (zs) zs.empty++;
+        } else {
+          usedCount++;
+          if (st === 'inactive') {
+            inactiveCount++;
+            if (zs) zs.inactive++;
+          } else if (st === 'full') {
+            activeCount++;
+            fullCount++;
+            if (zs) { zs.active++; zs.full++; }
+          } else {
+            activeCount++;
+            if (zs) zs.active++;
+          }
+        }
+      });
+
+      const freeCount = Math.max(0, total - usedCount);
+      const usedPct = ((usedCount / total) * 100).toFixed(1);
+
+      // 4 KPI Cards (Deposito style)
+      kpiEl.innerHTML = [
+        { val: total, label: 'ตู้ Rack ทั้งหมด', valCls: 'text-sky-400', iconBg: 'bg-sky-300 text-slate-900', icon: 'layers' },
+        { val: activeCount, label: 'ใช้งานอยู่ (ตู้)', valCls: 'text-amber-400', iconBg: 'bg-amber-200 text-slate-900', icon: 'activity' },
+        { val: freeCount, label: 'ตู้ว่างพร้อมใช้งาน', valCls: 'text-violet-400', iconBg: 'bg-violet-300 text-slate-900', icon: 'box' },
+        { val: pDevs.length, label: 'อุปกรณ์ทั้งหมด (เครื่อง)', valCls: 'text-pink-400', iconBg: 'bg-pink-300 text-slate-900', icon: 'cpu' }
+      ].map(k => `
+        <div class="dp-card px-5 py-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-2xl font-extrabold font-mono-code ${k.valCls} leading-tight">${k.val}</div>
+            <div class="text-xs text-slate-400 mt-1 truncate">${k.label}</div>
+          </div>
+          <div class="w-10 h-10 rounded-full ${k.iconBg} flex items-center justify-center shrink-0 shadow">
+            <i data-lucide="${k.icon}" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `).join('');
+
+      // Zone Utilization Line Chart (Inline SVG)
+      const lw = 520, lh = 195, lpL = 36, lpR = 18, lpT = 18, lpB = 34;
+      const plotW = lw - lpL - lpR, plotH = lh - lpT - lpB;
+      const pts = zStats.map((z, i) => {
+        const pct = z.total ? (((z.active + z.inactive) / z.total) * 100) : 0;
+        const x = lpL + (i / (zStats.length - 1)) * plotW;
+        const y = lpT + plotH - (pct / 100) * plotH;
+        return { x, y, pct, label: z.label };
+      });
+      let pathD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const cx = ((pts[i - 1].x + pts[i].x) / 2).toFixed(1);
+        pathD += ` C ${cx} ${pts[i - 1].y.toFixed(1)}, ${cx} ${pts[i].y.toFixed(1)}, ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+      }
+      const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${(lpT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(lpT + plotH).toFixed(1)} Z`;
+      const gridLines = [0, 25, 50, 75, 100].map(v => {
+        const y = (lpT + plotH - (v / 100) * plotH).toFixed(1);
+        return `<line x1="${lpL}" y1="${y}" x2="${lw - lpR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+                <text x="${lpL - 6}" y="${Number(y) + 3}" text-anchor="end" fill="#64748b" font-size="10">${v}%</text>`;
+      }).join('');
+      const xLabels = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${lh - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${p.label}</text>`).join('');
+      const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#38bdf8" stroke="#0f1c31" stroke-width="2"><title>${p.label}: ${p.pct.toFixed(1)}%</title></circle>`).join('');
+      lineEl.innerHTML = `
+        <svg viewBox="0 0 ${lw} ${lh}" class="w-full h-full">
+          <defs>
+            <linearGradient id="dpZoneGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaD}" fill="url(#dpZoneGrad)" />
+          <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+          ${dots}
+          ${xLabels}
+        </svg>`;
+
+      // Grouped Bar Chart (Active / Empty / Inactive per Zone)
+      const maxVal = Math.max(10, ...zStats.map(z => Math.max(z.active, z.empty, z.inactive)));
+      const bw = 520, bh = 195, bpL = 34, bpR = 12, bpT = 16, bpB = 34;
+      const bPlotW = bw - bpL - bpR, bPlotH = bh - bpT - bpB;
+      const groupW = bPlotW / zStats.length;
+      const barW = Math.min(16, (groupW - 18) / 3);
+      const bGrid = [0, 0.5, 1].map(f => {
+        const y = (bpT + bPlotH * (1 - f)).toFixed(1);
+        return `<line x1="${bpL}" y1="${y}" x2="${bw - bpR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+                <text x="${bpL - 5}" y="${Number(y) + 3}" text-anchor="end" fill="#64748b" font-size="10">${Math.round(maxVal * f)}</text>`;
+      }).join('');
+      const bars = zStats.map((z, i) => {
+        const gx = bpL + i * groupW + (groupW - barW * 3 - 6) / 2;
+        const makeBar = (val, off, color, name) => {
+          const h = Math.max(val > 0 ? 4 : 1.5, (val / maxVal) * bPlotH);
+          const y = bpT + bPlotH - h;
+          return `<rect x="${(gx + off).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${color}"><title>${z.label} · ${name}: ${val} ตู้</title></rect>`;
+        };
+        return makeBar(z.active, 0, '#34d399', 'ใช้งาน')
+             + makeBar(z.empty, barW + 3, '#a78bfa', 'ว่าง')
+             + makeBar(z.inactive, (barW + 3) * 2, '#fbbf24', 'ไม่ใช้งาน')
+             + `<text x="${(bpL + i * groupW + groupW / 2).toFixed(1)}" y="${bh - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${z.label}</text>`;
+      }).join('');
+      barEl.innerHTML = `<svg viewBox="0 0 ${bw} ${bh}" class="w-full h-full">${bGrid}${bars}</svg>`;
+
+      // Section Overview (Clickable Mini Tiles grouped by zone)
+      const tileColor = st => st === 'full' ? '#f43f5e' : st === 'active' ? '#34d399' : st === 'inactive' ? '#fbbf24' : '#f8efe0';
+      const renderZoneTiles = (key, title, cols) => {
+        const list = pRacks.filter(r => r.areaKey === key);
+        const tiles = list.map(r => {
+          const info = usageMap[r.id] || { uSet: new Set(), onlineCount: 0, usedU: 0 };
+          const st = getRackPowerStatus(info);
+          const usedU = info.uSet ? info.uSet.size : (info.usedU || 0);
+          return `<button type="button" data-dp-open-rack="${r.id}" title="${escapeHTML(r.id)} (${usedU}/42U)" class="dp-tile" style="background:${tileColor(st)};"></button>`;
+        }).join('');
+        return `<div>
+          <div class="text-[10px] font-semibold text-slate-400 mb-1">${title} (${list.length})</div>
+          <div class="grid gap-1" style="grid-template-columns: repeat(${cols}, 11px);">${tiles}</div>
+        </div>`;
+      };
+      secEl.innerHTML = `
+        <div class="flex flex-wrap items-start gap-5">
+          ${renderZoneTiles('dc_z1', 'DC Hall Zone 1', 21)}
+          ${renderZoneTiles('dc_z2', 'DC Hall Zone 2', 21)}
+          <div class="flex flex-col gap-2">
+            ${renderZoneTiles('net1', 'NETW-1', 5)}
+            ${renderZoneTiles('net2', 'NETW-2', 5)}
+          </div>
+          <div class="flex flex-col gap-2">
+            ${renderZoneTiles('tel1', 'TELCO-1', 5)}
+            ${renderZoneTiles('tel2', 'TELCO-2', 5)}
+          </div>
+        </div>`;
+
+      // Summary Overview + Rose Sparkline
+      ovEl.innerHTML = `
+        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
+          <div class="text-[11px] text-slate-400">อัตราใช้งาน</div>
+          <div class="text-lg font-extrabold font-mono-code text-sky-400">${usedPct}%</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
+          <div class="text-[11px] text-slate-400">ตู้เต็ม (41U+)</div>
+          <div class="text-lg font-extrabold font-mono-code text-rose-400">${fullCount}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
+          <div class="text-[11px] text-slate-400">ไม่ใช้งาน</div>
+          <div class="text-lg font-extrabold font-mono-code text-amber-400">${inactiveCount}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
+          <div class="text-[11px] text-slate-400">U ที่ใช้รวม</div>
+          <div class="text-lg font-extrabold font-mono-code text-emerald-400">${totalUsedU}U</div>
+        </div>`;
+
+      spEl.innerHTML = `
+        <svg viewBox="0 0 260 66" class="w-full h-16">
+          <defs>
+            <linearGradient id="dpSparkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <path d="M 0 46 C 30 32, 55 58, 90 42 C 125 26, 150 56, 185 38 C 215 22, 238 40, 260 18 L 260 66 L 0 66 Z" fill="url(#dpSparkGrad)" />
+          <path d="M 0 46 C 30 32, 55 58, 90 42 C 125 26, 150 56, 185 38 C 215 22, 238 40, 260 18" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" />
+        </svg>`;
+
+      if (window.lucide) lucide.createIcons();
     }
 
     const SESSION_KEY = 'idc4_session_v1';
@@ -5374,6 +5804,8 @@
 
       if (page === 'menu') {
         document.getElementById('menuUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
+        const dUserEl = document.getElementById('menuDesktopUserBadge');
+        if (dUserEl) dUserEl.textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         renderMenuPage();
       } else if (page === 'upsi') {
         document.getElementById('upsiUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
@@ -6280,10 +6712,11 @@
       root.classList.toggle('is-desktop', detected === 'desktop');
 
       const lbl = document.getElementById('menuDeviceLabel');
-      if (lbl) {
-        const icons = { mobile: '📱 โทรศัพท์', tablet: '📲 แท็บเล็ต', desktop: '💻 คอมพิวเตอร์' };
-        lbl.textContent = `${icons[detected]}${override === 'auto' ? ' (Auto)' : ' (เลือกเอง)'}`;
-      }
+      const dLbl = document.getElementById('menuDesktopDeviceLabel');
+      const icons = { mobile: '📱 โทรศัพท์', tablet: '📲 แท็บเล็ต', desktop: '💻 คอมพิวเตอร์' };
+      const devTxt = `${icons[detected]}${override === 'auto' ? ' (Auto)' : ' (เลือกเอง)'}`;
+      if (lbl) lbl.textContent = devTxt;
+      if (dLbl) dLbl.textContent = devTxt;
       return detected;
     }
 
@@ -6348,22 +6781,102 @@
       const hallGroup = new THREE.Group();
       scene.add(hallGroup);
 
-      const orbit = { theta: 0.48, phi: 0.92, radius: 34, curTheta: 0.48, curPhi: 0.92, curRadius: 34, dragging: false, pinching: false, moved: false, lastX: 0, lastY: 0, downX: 0, downY: 0 };
+      const orbit = {
+        theta: 0.48, phi: 0.92, radius: 34,
+        targetX: 0, targetY: 0.8, targetZ: 0,
+        curTheta: 0.48, curPhi: 0.92, curRadius: 34,
+        curTargetX: 0, curTargetY: 0.8, curTargetZ: 0,
+        dragging: false, panning: false, pinching: false, moved: false,
+        lastX: 0, lastY: 0, downX: 0, downY: 0
+      };
+      let hallDragMode = 'auto'; // 'auto' (rotate far, pan when zoomed in <= 20), 'rotate', 'pan'
+      const HALL_ZOOM_PAN_THRESHOLD = 20;
+      function isHallPanActive() {
+        if (hallDragMode === 'pan') return true;
+        if (hallDragMode === 'rotate') return false;
+        return orbit.radius <= HALL_ZOOM_PAN_THRESHOLD;
+      }
       const activePointers = new Map();
       let lastPinchDist = 0;
+      let lastPinchMid = null;
+
+      let selectedHallRackMesh = null;
+      const hallFloorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.8);
+      const hallPlaneHit = new THREE.Vector3();
+
+      function panHallBy(dx, dy) {
+        const speed = Math.max(0.006, orbit.curRadius * 0.00145);
+        const cosT = Math.cos(orbit.curTheta);
+        const sinT = Math.sin(orbit.curTheta);
+        orbit.targetX -= (dx * cosT + dy * sinT) * speed;
+        orbit.targetZ -= (-dx * sinT + dy * cosT) * speed;
+        orbit.targetX = Math.max(-38, Math.min(38, orbit.targetX));
+        orbit.targetZ = Math.max(-30, Math.min(30, orbit.targetZ));
+      }
+
+      function getHallFocusPointAt(clientX, clientY) {
+        if (!hall3dCtx) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(hall3dCtx.meshes, false);
+        if (hits.length > 0) return hits[0].point;
+        if (raycaster.ray.intersectPlane(hallFloorPlane, hallPlaneHit)) return hallPlaneHit;
+        if (selectedHallRackMesh) {
+          const p = new THREE.Vector3();
+          selectedHallRackMesh.getWorldPosition(p);
+          return p;
+        }
+        return null;
+      }
+
+      function zoomHallToward(newRadius, clientX, clientY) {
+        const oldRadius = orbit.radius;
+        const clamped = Math.max(3.5, Math.min(92, newRadius));
+        if (clamped < oldRadius && clientX != null && clientY != null) {
+          const focusPt = getHallFocusPointAt(clientX, clientY);
+          if (focusPt) {
+            const k = clamped / oldRadius;
+            orbit.targetX += (focusPt.x - orbit.targetX) * (1 - k);
+            orbit.targetZ += (focusPt.z - orbit.targetZ) * (1 - k);
+            orbit.targetX = Math.max(-38, Math.min(38, orbit.targetX));
+            orbit.targetZ = Math.max(-30, Math.min(30, orbit.targetZ));
+          }
+        }
+        orbit.radius = clamped;
+        if (hallDragMode === 'auto') syncHallDragModeButtons();
+      }
+
+      function focusHallOnMesh(mesh) {
+        if (!mesh) return;
+        const p = new THREE.Vector3();
+        mesh.getWorldPosition(p);
+        orbit.targetX = Math.max(-38, Math.min(38, p.x));
+        orbit.targetZ = Math.max(-30, Math.min(30, p.z));
+        orbit.radius = 6.5;
+        if (orbit.phi < 0.85) orbit.phi = 1.05;
+        if (hallDragMode === 'auto') syncHallDragModeButtons(true);
+      }
 
       function updateCam(instant = false) {
         orbit.phi = Math.max(0.08, Math.min(1.48, orbit.phi));
-        orbit.radius = Math.max(12, Math.min(92, orbit.radius));
+        orbit.radius = Math.max(3.5, Math.min(92, orbit.radius));
+        orbit.targetX = Math.max(-36, Math.min(36, orbit.targetX));
+        orbit.targetZ = Math.max(-28, Math.min(28, orbit.targetZ));
         if (instant) {
           orbit.curTheta = orbit.theta;
           orbit.curPhi = orbit.phi;
           orbit.curRadius = orbit.radius;
+          orbit.curTargetX = orbit.targetX;
+          orbit.curTargetY = orbit.targetY;
+          orbit.curTargetZ = orbit.targetZ;
         }
-        camera.position.x = orbit.curRadius * Math.sin(orbit.curPhi) * Math.sin(orbit.curTheta);
-        camera.position.y = orbit.curRadius * Math.cos(orbit.curPhi);
-        camera.position.z = orbit.curRadius * Math.sin(orbit.curPhi) * Math.cos(orbit.curTheta);
-        camera.lookAt(0, 0.8, 0);
+        camera.position.x = orbit.curTargetX + orbit.curRadius * Math.sin(orbit.curPhi) * Math.sin(orbit.curTheta);
+        camera.position.y = orbit.curTargetY + orbit.curRadius * Math.cos(orbit.curPhi);
+        camera.position.z = orbit.curTargetZ + orbit.curRadius * Math.sin(orbit.curPhi) * Math.cos(orbit.curTheta);
+        camera.lookAt(orbit.curTargetX, orbit.curTargetY, orbit.curTargetZ);
       }
       updateCam(true);
 
@@ -6377,11 +6890,13 @@
       hoverHighlight.visible = false;
       scene.add(hoverHighlight);
 
-      function showHallTooltipAt(clientX, clientY, title, meta, isTap = false) {
+      function showHallTooltipAt(clientX, clientY, title, meta, isTap = false, canZoom = false) {
         const tt = document.getElementById('hall3dTooltip');
         if (!tt) return;
         document.getElementById('hallTtTitle').textContent = title || '';
         document.getElementById('hallTtMeta').textContent = meta || '';
+        const zBtn = document.getElementById('hallTtZoomBtn');
+        if (zBtn) zBtn.classList.toggle('hidden', !canZoom);
         tt.style.left = '0px';
         tt.style.top = '0px';
         tt.classList.remove('hidden');
@@ -6444,6 +6959,7 @@
         if (hits.length > 0) {
           const hitMesh = hits[0].object;
           hoveredHallMesh = hitMesh;
+          if (isTap) selectedHallRackMesh = hitMesh;
           hoverHighlight.position.copy(hitMesh.position);
           hoverHighlight.visible = true;
           const info = hitMesh.userData;
@@ -6451,7 +6967,7 @@
           const title = info.rackName ? `${info.rackCode} · ${info.rackName}` : info.rackCode;
           const meta = `${info.usedU}/42U (${info.count} เครื่อง) · ${info.statusText || ''}${isTap ? ' (แตะ 2 ครั้งเปิดตู้)' : ''}`;
           const anchor = { x: clientX, y: clientY };
-          showHallTooltipAt(anchor.x, anchor.y, title, meta, isTap);
+          showHallTooltipAt(anchor.x, anchor.y, title, meta, isTap, isTap);
         } else if (infraHits.length > 0) {
           hoveredHallMesh = null;
           hoverHighlight.visible = false;
@@ -6467,22 +6983,31 @@
         }
       }
 
-      function getTwoPointerDist() {
+      function getTwoPointerMetrics() {
         const pts = Array.from(activePointers.values());
-        if (pts.length < 2) return 0;
-        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pts.length < 2) return { dist: 0, mid: null };
+        return {
+          dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+          mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+        };
       }
 
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
       canvas.addEventListener('pointerdown', e => {
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (activePointers.size >= 2) {
           orbit.dragging = false;
+          orbit.panning = false;
           orbit.pinching = true;
           orbit.moved = true;
-          lastPinchDist = getTwoPointerDist();
+          const m = getTwoPointerMetrics();
+          lastPinchDist = m.dist;
+          lastPinchMid = m.mid;
           return;
         }
-        orbit.dragging = true;
+        const wantPan = e.button === 2 || e.button === 1 || e.shiftKey || isHallPanActive();
+        orbit.panning = wantPan;
+        orbit.dragging = !wantPan;
         orbit.pinching = false;
         orbit.moved = false;
         orbit.lastX = e.clientX;
@@ -6496,18 +7021,24 @@
         const wasMoved = orbit.moved;
         activePointers.delete(e.pointerId);
         if (activePointers.size >= 2) {
-          lastPinchDist = getTwoPointerDist();
+          const m = getTwoPointerMetrics();
+          lastPinchDist = m.dist;
+          lastPinchMid = m.mid;
           return;
         }
         if (activePointers.size === 1) {
           orbit.dragging = false;
+          orbit.panning = false;
           lastPinchDist = 0;
+          lastPinchMid = null;
           return;
         }
-        const shouldPickTap = !wasPinching && !wasMoved && e.target === canvas;
+        const shouldPickTap = !wasPinching && !wasMoved && e.target === canvas && e.button !== 2;
         orbit.dragging = false;
+        orbit.panning = false;
         orbit.pinching = false;
         lastPinchDist = 0;
+        lastPinchMid = null;
         if (shouldPickTap) {
           pickHallAt(e.clientX, e.clientY, true);
         }
@@ -6521,22 +7052,31 @@
           activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }
         if (activePointers.size >= 2 || orbit.pinching) {
-          const dist = getTwoPointerDist();
-          if (lastPinchDist > 0 && dist > 0) {
-            orbit.radius = Math.max(12, Math.min(92, orbit.radius + (lastPinchDist - dist) * 0.055));
+          const m = getTwoPointerMetrics();
+          if (lastPinchDist > 0 && m.dist > 0) {
+            const targetR = orbit.radius + (lastPinchDist - m.dist) * 0.045;
+            zoomHallToward(targetR, m.mid ? m.mid.x : null, m.mid ? m.mid.y : null);
           }
-          lastPinchDist = dist;
+          if (lastPinchMid && m.mid) {
+            panHallBy(m.mid.x - lastPinchMid.x, m.mid.y - lastPinchMid.y);
+          }
+          lastPinchDist = m.dist;
+          lastPinchMid = m.mid;
           document.getElementById('hall3dTooltip')?.classList.add('hidden');
           return;
         }
-        if (orbit.dragging) {
+        if (orbit.dragging || orbit.panning) {
           const dx = e.clientX - orbit.lastX;
           const dy = e.clientY - orbit.lastY;
           if (Math.hypot(e.clientX - orbit.downX, e.clientY - orbit.downY) > 7) orbit.moved = true;
           orbit.lastX = e.clientX;
           orbit.lastY = e.clientY;
-          orbit.theta -= dx * 0.006;
-          orbit.phi -= dy * 0.006;
+          if (orbit.panning) {
+            panHallBy(dx, dy);
+          } else {
+            orbit.theta -= dx * 0.006;
+            orbit.phi -= dy * 0.006;
+          }
           if (orbit.moved) document.getElementById('hall3dTooltip')?.classList.add('hidden');
           return;
         }
@@ -6563,16 +7103,28 @@
         }
       });
 
+      document.getElementById('hallTtZoomBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectedHallRackMesh) {
+          focusHallOnMesh(selectedHallRackMesh);
+          document.getElementById('hall3dTooltip')?.classList.add('hidden');
+        }
+      });
+
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
-        orbit.radius += e.deltaY * 0.015;
+        const zoomStep = Math.max(0.005, orbit.radius * 0.0008);
+        zoomHallToward(orbit.radius + e.deltaY * zoomStep, e.clientX, e.clientY);
       }, { passive: false });
 
       document.querySelectorAll('.hall-cam-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const mode = btn.dataset.hallCam;
+          orbit.targetX = 0; orbit.targetY = 0.8; orbit.targetZ = 0;
+          hallDragMode = 'auto';
           if (mode === 'top') { orbit.theta = 0.0; orbit.phi = 0.12; orbit.radius = 38; }
           else { orbit.theta = 0.48; orbit.phi = 0.92; orbit.radius = 34; }
+          syncHallDragModeButtons(true);
           document.querySelectorAll('.hall-cam-btn').forEach(b => {
             const act = b === btn;
             b.className = `hall-cam-btn px-2.5 py-1 rounded-md font-medium transition ${act ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
@@ -6644,6 +7196,34 @@
         syncHallHudButtons();
       });
 
+      let lastSyncedPanState = null;
+      function syncHallDragModeButtons(force = false) {
+        const isPan = isHallPanActive();
+        if (!force && lastSyncedPanState === isPan && hallDragMode === 'auto') return;
+        lastSyncedPanState = isPan;
+        const iconName = isPan ? 'move' : 'rotate-3d';
+        const modeText = isPan ? (hallDragMode === 'auto' ? 'เลื่อนผัง (ซูมใกล้)' : 'ลาก: เลื่อนผัง') : 'ลาก: หมุน';
+        const shortText = isPan ? 'เลื่อนผัง' : 'หมุน';
+        const btn = document.getElementById('toggleHallDragModeBtn');
+        if (btn) {
+          btn.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5"></i><span>${modeText}</span>`;
+          btn.className = isPan
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 transition cursor-pointer';
+        }
+        const fBtn = document.getElementById('toggleHallDragFloatBtn');
+        if (fBtn) {
+          fBtn.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5 text-emerald-400"></i><span>${shortText}</span>`;
+        }
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      }
+      function toggleHallDragModeManual() {
+        hallDragMode = isHallPanActive() ? 'rotate' : 'pan';
+        syncHallDragModeButtons(true);
+      }
+      document.getElementById('toggleHallDragModeBtn')?.addEventListener('click', toggleHallDragModeManual);
+      document.getElementById('toggleHallDragFloatBtn')?.addEventListener('click', toggleHallDragModeManual);
+
       const fsBtn = document.getElementById('toggleHall3dFullscreenBtn');
       if (fsBtn) fsBtn.addEventListener('click', () => setHall3dFullscreen(!isHall3dFullscreen));
       window.addEventListener('keydown', (e) => {
@@ -6703,6 +7283,9 @@
           orbit.curTheta += (orbit.theta - orbit.curTheta) * 0.14;
           orbit.curPhi += (orbit.phi - orbit.curPhi) * 0.14;
           orbit.curRadius += (orbit.radius - orbit.curRadius) * 0.14;
+          orbit.curTargetX += (orbit.targetX - orbit.curTargetX) * 0.16;
+          orbit.curTargetY += (orbit.targetY - orbit.curTargetY) * 0.16;
+          orbit.curTargetZ += (orbit.targetZ - orbit.curTargetZ) * 0.16;
           updateCam(false);
           renderer.render(scene, camera);
         }
@@ -7663,6 +8246,56 @@
       });
     });
     document.getElementById('menuLogoutBtn').addEventListener('click', () => logoutUser(false));
+    document.getElementById('menuDesktopLogoutBtn')?.addEventListener('click', () => logoutUser(false));
+    document.getElementById('menuDesktopSidebarLogoutBtn')?.addEventListener('click', () => logoutUser(false));
+    document.getElementById('menuDesktopDeviceBadge')?.addEventListener('click', cycleDeviceMode);
+    document.getElementById('menuSidebarToggleBtn')?.addEventListener('click', () => {
+      document.getElementById('menuDesktopView')?.classList.toggle('sidebar-collapsed');
+    });
+    document.getElementById('menuDesktopView')?.addEventListener('click', (e) => {
+      const hm = e.target.closest('[data-dp-hall-mode]');
+      if (hm) {
+        hallMode = hm.dataset.dpHallMode === '3d' ? '3d' : '2d';
+        navigateTo('hall', 1);
+        setHallMode(hallMode);
+        return;
+      }
+      const rkBtn = e.target.closest('[data-dp-open-rack]');
+      if (rkBtn) {
+        openRackFromHall(rkBtn.dataset.dpOpenRack);
+        return;
+      }
+      const sr = e.target.closest('[data-dp-search-rack]');
+      if (sr) {
+        document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
+        openRackFromHall(sr.dataset.dpSearchRack);
+      }
+    });
+    document.getElementById('menuDesktopSearchInput')?.addEventListener('input', (e) => {
+      const q = (e.target.value || '').trim().toUpperCase();
+      const box = document.getElementById('menuDesktopSearchResults');
+      if (!box) return;
+      if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const matches = (state.racks || []).filter(r =>
+        (r.id && r.id.toUpperCase().includes(q)) || (r.name && r.name.toUpperCase().includes(q))
+      ).slice(0, 12);
+      if (!matches.length) {
+        box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400">ไม่พบตู้ Rack ที่ค้นหา</div>';
+      } else {
+        box.innerHTML = matches.map(r => `
+          <button type="button" data-dp-search-rack="${r.id}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="font-mono-code font-bold text-sky-300">${escapeHTML(r.id)}</span>
+            <span class="text-slate-400 truncate">${escapeHTML(r.name || r.areaLabel || '')}</span>
+          </button>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#menuDesktopSearchInput') && !e.target.closest('#menuDesktopSearchResults')) {
+        document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
+      }
+    });
     document.getElementById('hallBackToMenuBtn').addEventListener('click', () => navigateTo('menu'));
     document.getElementById('hallGoToFacerackBtn').addEventListener('click', () => navigateTo('facerack', currentPhase));
     document.getElementById('facerackBackToMenuBtn').addEventListener('click', () => navigateTo('menu'));
