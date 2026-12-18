@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-18T16:50:25.085Z -->
+<!-- Built by npm run build at 2026-12-18T17:32:44.654Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -433,7 +433,7 @@
     }
     html.is-desktop.has-active-session:not(.hall-3d-fs) #dataHallPage > header,
     html.is-desktop.has-active-session:not(.hall-3d-fs) #facerackPage > header {
-      top: 64px;
+      display: none !important;
     }
 
     html.is-desktop #menuDesktopView {
@@ -909,10 +909,54 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <button type="button" data-dp-hall-mode="2d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-blue-600/30 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">Layout 2D</button>
-      <button type="button" data-dp-hall-mode="3d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-sky-600/30 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">Layout 3D</button>
-      <button type="button" data-dp-facerack-mode="3d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-emerald-600/30 border border-slate-700/70 text-emerald-300 text-xs font-semibold transition cursor-pointer">Fackrack 3D</button>
-      <button type="button" data-dp-facerack-mode="2d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-teal-600/30 border border-slate-700/70 text-teal-300 text-xs font-semibold transition cursor-pointer">Fackrack 2D</button>
+      <!-- Contextual Export Menu: Layout 2D/3D -->
+      <div id="dpExportHallWrap" class="hidden relative">
+        <button id="dpExportHallBtn" type="button" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export Layout 2D</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+        <div id="dpExportHallMenu" class="hidden absolute right-0 mt-1.5 w-60 rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1 z-50">
+          <button type="button" data-dp-trigger="exportHall2DXlsxBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="font-semibold text-emerald-700">Export Excel (.xlsx)</span>
+            <span class="text-[10px] text-slate-400">ตารางผัง 2D</span>
+          </button>
+          <button type="button" data-dp-trigger="exportHall2DPptxBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 flex items-center justify-between gap-2 border-t border-slate-100 cursor-pointer">
+            <span class="font-semibold text-orange-700">Export PowerPoint (.pptx)</span>
+            <span class="text-[10px] text-slate-400">สไลด์ผัง 2D</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contextual Export Menus: Fackrack 2D/3D -->
+      <div id="dpExportRackWrap" class="hidden relative">
+        <button id="dpExportRackBtn" type="button" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export Rack CSV</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+        <div id="dpExportRackMenu" class="hidden absolute right-0 mt-1.5 w-52 rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1 z-50">
+          <button type="button" data-dp-trigger="exportRackAllBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="font-semibold">ทุกตู้ (All Racks)</span>
+          </button>
+          <button type="button" data-dp-trigger="exportRackCustomerBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 flex items-center justify-between gap-2 border-t border-slate-100 cursor-pointer">
+            <span class="font-semibold">แยกตามลูกค้า</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="dpExportLogWrap" class="hidden relative">
+        <button id="dpExportLogBtn" type="button" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span>Export Log CSV</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+        <div id="dpExportLogMenu" class="hidden absolute right-0 mt-1.5 w-52 rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1 z-50">
+          <button type="button" data-dp-trigger="exportLogInOutBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 cursor-pointer">เฉพาะนำเข้า / นำออก</button>
+          <button type="button" data-dp-trigger="exportLogUpdateBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 border-t border-slate-100 cursor-pointer">เฉพาะแก้ไขข้อมูล</button>
+          <button type="button" data-dp-trigger="exportLogAllBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 border-t border-slate-100 font-semibold cursor-pointer">ประวัติทั้งหมด (All)</button>
+        </div>
+      </div>
       <button id="menuDesktopDeviceBadge" type="button" title="สลับโหมดหน้าจอ (Auto / มือถือ / แท็บเล็ต / คอมพิวเตอร์)" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
         <span id="menuDesktopDeviceLabel">💻 คอมพิวเตอร์</span>
       </button>
@@ -8283,6 +8327,11 @@
       });
     });
     document.getElementById('menuLogoutBtn').addEventListener('click', () => logoutUser(false));
+    function closeAllDpExportMenus() {
+      document.getElementById('dpExportHallMenu')?.classList.add('hidden');
+      document.getElementById('dpExportRackMenu')?.classList.add('hidden');
+      document.getElementById('dpExportLogMenu')?.classList.add('hidden');
+    }
     function syncDesktopSidebarActive(page) {
       document.querySelectorAll('#dpGlobalSidebar .dp-nav-item').forEach(el => {
         el.classList.remove('dp-nav-active');
@@ -8292,6 +8341,12 @@
       else if (page === 'facerack') selector = `[data-dp-facerack-mode="${viewMode}"]`;
       else if (page === 'upsi' || page === 'upsDetail') selector = '[data-dp-nav="upsi"]';
       document.querySelector(`#dpGlobalSidebar ${selector}`)?.classList.add('dp-nav-active');
+
+      // Show contextual Export menus in top bar for the active page
+      document.getElementById('dpExportHallWrap')?.classList.toggle('hidden', page !== 'hall');
+      document.getElementById('dpExportRackWrap')?.classList.toggle('hidden', page !== 'facerack');
+      document.getElementById('dpExportLogWrap')?.classList.toggle('hidden', page !== 'facerack');
+      closeAllDpExportMenus();
     }
     function toggleDesktopSidebarHidden() {
       const hidden = document.documentElement.classList.toggle('dp-sidebar-hidden');
@@ -8364,9 +8419,41 @@
       }
       box.classList.remove('hidden');
     });
+    document.getElementById('dpExportHallBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const m = document.getElementById('dpExportHallMenu');
+      const willOpen = m?.classList.contains('hidden');
+      closeAllDpExportMenus();
+      if (willOpen) m?.classList.remove('hidden');
+    });
+    document.getElementById('dpExportRackBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const m = document.getElementById('dpExportRackMenu');
+      const willOpen = m?.classList.contains('hidden');
+      closeAllDpExportMenus();
+      if (willOpen) m?.classList.remove('hidden');
+    });
+    document.getElementById('dpExportLogBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const m = document.getElementById('dpExportLogMenu');
+      const willOpen = m?.classList.contains('hidden');
+      closeAllDpExportMenus();
+      if (willOpen) m?.classList.remove('hidden');
+    });
+    document.querySelectorAll('[data-dp-trigger]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllDpExportMenus();
+        const targetBtn = document.getElementById(btn.dataset.dpTrigger);
+        if (targetBtn) targetBtn.click();
+      });
+    });
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#menuDesktopSearchInput') && !e.target.closest('#menuDesktopSearchResults')) {
         document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#dpExportHallWrap') && !e.target.closest('#dpExportRackWrap') && !e.target.closest('#dpExportLogWrap')) {
+        closeAllDpExportMenus();
       }
     });
     document.getElementById('hallBackToMenuBtn').addEventListener('click', () => navigateTo('menu'));
