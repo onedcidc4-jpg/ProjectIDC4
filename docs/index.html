@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-18T19:40:25.687Z -->
+<!-- Built by npm run build at 2026-12-18T19:53:04.177Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -908,6 +908,17 @@
       </div>
     </div>
 
+    <!-- Contextual Rack Navigator inside red-box space when on Fackrack -->
+    <div id="dpRackNavWrap" class="hidden flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
+        <i data-lucide="compass" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span>เลือกตู้:</span>
+      </div>
+      <select id="dpAreaSelect" aria-label="เลือกโซนหรือห้อง" class="h-8 bg-[#162640] text-slate-100 text-xs border border-slate-700/80 rounded-lg px-2 focus:outline-none focus:border-sky-400 cursor-pointer"></select>
+      <select id="dpRowSelect" aria-label="เลือกแถว" class="h-8 bg-[#162640] text-slate-100 text-xs border border-slate-700/80 rounded-lg px-2 font-mono-code focus:outline-none focus:border-sky-400 cursor-pointer"></select>
+      <select id="dpRackSelect" aria-label="เลือกตู้ Rack" class="h-8 bg-[#162640] text-slate-100 text-xs border border-slate-700/80 rounded-lg px-2 font-mono-code focus:outline-none focus:border-sky-400 cursor-pointer"></select>
+    </div>
+
     <div class="flex items-center gap-2 shrink-0">
       <!-- Contextual Export Menu: Layout 2D/3D -->
       <div id="dpExportHallWrap" class="hidden relative">
@@ -964,10 +975,7 @@
         <i data-lucide="user" class="w-3.5 h-3.5 text-indigo-300"></i>
         <span id="menuDesktopUserBadge" class="font-semibold">ผู้ใช้: -</span>
       </div>
-      <button id="menuDesktopLogoutBtn" type="button" class="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
-        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-        <span>Logout</span>
-      </button>
+
     </div>
   </header>
 
@@ -1719,10 +1727,11 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div class="md:col-span-4 relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" placeholder="ค้นหา Serial, รุ่น, PDU Input, ทีม, รหัสตู้..." class="w-full pl-9 pr-8 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 focus:bg-white" />
+          <input id="searchInput" type="text" placeholder="ค้นหาชื่อ Rack, ชื่อลูกค้า, Serial, รุ่น, รหัสตู้..." class="w-full pl-9 pr-8 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 focus:bg-white" />
           <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" title="ล้างคำค้นหา">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
+          <div id="facerackSearchResults" class="hidden absolute left-0 right-0 top-11 z-50 bg-[#0f1c31] border border-slate-700 rounded-xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-slate-800"></div>
         </div>
 
         <div class="md:col-span-2">
@@ -8342,10 +8351,12 @@
       else if (page === 'upsi' || page === 'upsDetail') selector = '[data-dp-nav="upsi"]';
       document.querySelector(`#dpGlobalSidebar ${selector}`)?.classList.add('dp-nav-active');
 
-      // Show contextual Export menus in top bar for the active page
+      // Show contextual Rack selector & Export menus in top bar for the active page
+      document.getElementById('dpRackNavWrap')?.classList.toggle('hidden', page !== 'facerack');
       document.getElementById('dpExportHallWrap')?.classList.toggle('hidden', page !== 'hall');
       document.getElementById('dpExportRackWrap')?.classList.toggle('hidden', page !== 'facerack');
       document.getElementById('dpExportLogWrap')?.classList.toggle('hidden', page !== 'facerack');
+      if (page === 'facerack') syncDpRackSelectors();
       closeAllDpExportMenus();
     }
     function toggleDesktopSidebarHidden() {
@@ -8505,9 +8516,93 @@
         if (targetBtn) targetBtn.click();
       });
     });
+    function syncDpRackSelectors() {
+      const pairs = [
+        ['areaSelect', 'dpAreaSelect'],
+        ['rowSelect', 'dpRowSelect'],
+        ['rackSelect', 'dpRackSelect']
+      ];
+      pairs.forEach(([srcId, dstId]) => {
+        const src = document.getElementById(srcId);
+        const dst = document.getElementById(dstId);
+        if (!src || !dst) return;
+        dst.innerHTML = src.innerHTML;
+        dst.value = src.value;
+      });
+    }
+    [['dpAreaSelect', 'areaSelect'], ['dpRowSelect', 'rowSelect'], ['dpRackSelect', 'rackSelect']].forEach(([dstId, srcId]) => {
+      document.getElementById(dstId)?.addEventListener('change', (e) => {
+        const src = document.getElementById(srcId);
+        if (!src) return;
+        src.value = e.target.value;
+        src.dispatchEvent(new Event('change', { bubbles: true }));
+        setTimeout(syncDpRackSelectors, 20);
+      });
+    });
+    ['areaSelect', 'rowSelect', 'rackSelect'].forEach(srcId => {
+      document.getElementById(srcId)?.addEventListener('change', () => setTimeout(syncDpRackSelectors, 20));
+    });
+
+    function renderFacerackSearchResults(query) {
+      const box = document.getElementById('facerackSearchResults');
+      if (!box) return;
+      const q = (query || '').trim();
+      if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const matches = searchDesktopRacks(q);
+      if (!matches.length) {
+        box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400">ไม่พบชื่อ Rack หรือลูกค้าที่ค้นหา</div>';
+      } else {
+        box.innerHTML = matches.map(m => {
+          const subtitle = [m.rackName, m.custLabel].filter(Boolean).join(' · ') || m.areaLabel;
+          return `
+            <button type="button" data-fr-search-rack="${m.id}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0">
+                <div class="font-mono-code font-bold text-sky-300 truncate">${escapeHTML(m.id)}</div>
+                <div class="text-[11px] text-slate-300 truncate">${escapeHTML(subtitle)}</div>
+              </div>
+              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${m.usedU}/42U</span>
+            </button>
+          `;
+        }).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    const frSearchInputEl = document.getElementById('searchInput');
+    frSearchInputEl?.addEventListener('input', (e) => renderFacerackSearchResults(e.target.value));
+    frSearchInputEl?.addEventListener('focus', (e) => {
+      if ((e.target.value || '').trim()) renderFacerackSearchResults(e.target.value);
+    });
+    frSearchInputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const matches = searchDesktopRacks(e.target.value);
+        if (matches.length > 0) {
+          e.preventDefault();
+          document.getElementById('facerackSearchResults')?.classList.add('hidden');
+          openRackFromHall(matches[0].id);
+          setTimeout(syncDpRackSelectors, 30);
+        }
+      } else if (e.key === 'Escape') {
+        document.getElementById('facerackSearchResults')?.classList.add('hidden');
+      }
+    });
+    document.getElementById('facerackSearchResults')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fr-search-rack]');
+      if (!btn) return;
+      document.getElementById('facerackSearchResults')?.classList.add('hidden');
+      openRackFromHall(btn.dataset.frSearchRack);
+      setTimeout(syncDpRackSelectors, 30);
+    });
+    document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+      document.getElementById('facerackSearchResults')?.classList.add('hidden');
+    });
+
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#menuDesktopSearchInput') && !e.target.closest('#menuDesktopSearchResults')) {
         document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#searchInput') && !e.target.closest('#facerackSearchResults')) {
+        document.getElementById('facerackSearchResults')?.classList.add('hidden');
       }
       if (!e.target.closest('#dpExportHallWrap') && !e.target.closest('#dpExportRackWrap') && !e.target.closest('#dpExportLogWrap')) {
         closeAllDpExportMenus();
