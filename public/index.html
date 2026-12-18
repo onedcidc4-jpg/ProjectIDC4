@@ -381,41 +381,78 @@
       flex: 1 1 0% !important;
     }
 
-    /* === Desktop Menu Dashboard (Deposito-style dark theme) === */
+    /* === Persistent Desktop Dashboard Shell (Menu + Layout 2D/3D + Fackrack 2D/3D) === */
+    #dpGlobalSidebar, #dpGlobalTopbar { display: none; }
     #menuDesktopView { display: none; }
     #menuMobileView { display: block; }
-    html.is-desktop #menuDesktopView {
+
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #dpGlobalSidebar {
       display: flex;
-      min-height: 100vh;
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 244px;
+      z-index: 42;
+      background: #0d192b;
+      border-right: 1px solid rgba(148, 163, 184, 0.16);
+      flex-direction: column;
+      transition: transform 0.22s ease;
+    }
+    html.is-desktop.has-active-session.dp-sidebar-hidden #dpGlobalSidebar {
+      transform: translateX(-100%);
+    }
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #dpGlobalTopbar {
+      display: flex;
+      position: fixed;
+      top: 0; left: 244px; right: 0;
+      height: 64px;
+      z-index: 41;
+      background: rgba(13, 25, 43, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      transition: left 0.22s ease;
+    }
+    html.is-desktop.has-active-session.dp-sidebar-hidden:not(.hall-3d-fs) #dpGlobalTopbar {
+      left: 0;
+    }
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #menuPage,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #dataHallPage,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #facerackPage,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #upsiPage,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #upsDetailPage {
+      padding-left: 244px;
+      padding-top: 64px;
+      transition: padding-left 0.22s ease;
+    }
+    html.is-desktop.has-active-session.dp-sidebar-hidden:not(.hall-3d-fs) #menuPage,
+    html.is-desktop.has-active-session.dp-sidebar-hidden:not(.hall-3d-fs) #dataHallPage,
+    html.is-desktop.has-active-session.dp-sidebar-hidden:not(.hall-3d-fs) #facerackPage,
+    html.is-desktop.has-active-session.dp-sidebar-hidden:not(.hall-3d-fs) #upsiPage,
+    html.is-desktop.has-active-session.dp-sidebar-hidden:not(.hall-3d-fs) #upsDetailPage {
+      padding-left: 0;
+    }
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #dataHallPage > header,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #facerackPage > header {
+      top: 64px;
+    }
+
+    html.is-desktop #menuDesktopView {
+      display: block;
+      min-height: calc(100vh - 64px);
       background: #17233b;
       color: #e2e8f0;
     }
     html.is-desktop #menuMobileView { display: none; }
-    #menuDesktopView .dp-sidebar {
-      width: 244px;
-      min-width: 244px;
-      background: #0d192b;
-      border-right: 1px solid rgba(148, 163, 184, 0.14);
-      display: flex;
-      flex-direction: column;
-      transition: width 0.2s ease, min-width 0.2s ease;
+
+    #dpGlobalSidebar .dp-nav-active {
+      background: #1a2d4c;
+      color: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.24);
     }
-    #menuDesktopView.sidebar-collapsed .dp-sidebar {
-      width: 72px;
-      min-width: 72px;
-    }
-    #menuDesktopView.sidebar-collapsed .dp-hide-collapsed { display: none !important; }
-    #menuDesktopView.sidebar-collapsed .dp-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
     #menuDesktopView .dp-card {
       background: #0f1c31;
       border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: 14px;
       box-shadow: 0 10px 28px -12px rgba(2, 8, 23, 0.65);
-    }
-    #menuDesktopView .dp-nav-active {
-      background: #1a2d4c;
-      color: #f8fafc;
-      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.22);
     }
     #menuDesktopView .dp-tile {
       width: 11px;
@@ -795,115 +832,105 @@
   </div>
   </section>
 
+  <!-- ================= PERSISTENT DESKTOP DASHBOARD SHELL ================= -->
+  <aside id="dpGlobalSidebar" aria-label="เมนูหลัก Dashboard">
+    <div class="h-16 px-4 flex items-center justify-between gap-2 border-b border-slate-800/80 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-sky-900/40">
+          <i data-lucide="server" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-base font-extrabold tracking-wide text-white leading-tight">INET-IDC4</div>
+          <div class="text-[11px] text-sky-400 font-medium truncate">Data Center Portal</div>
+        </div>
+      </div>
+      <button id="dpSidebarCloseBtn" type="button" title="ซ่อนแถบเมนู Dashboard" class="w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+      <button type="button" data-dp-nav="menu" class="dp-nav-item dp-nav-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-400 shrink-0"></i>
+        <span class="flex-1 text-left">Dashboard</span>
+      </button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Layout (544 Racks)</div>
+      <button type="button" data-dp-hall-mode="2d" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="grid-3x3" class="w-4 h-4 text-blue-400 shrink-0"></i>
+        <span class="flex-1 text-left">Layout 2D</span>
+      </button>
+      <button type="button" data-dp-hall-mode="3d" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="box" class="w-4 h-4 text-sky-400 shrink-0"></i>
+        <span class="flex-1 text-left">Layout 3D</span>
+      </button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Fackrack (42U)</div>
+      <button type="button" data-dp-facerack-mode="3d" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="cuboid" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span class="flex-1 text-left">Fackrack 3D</span>
+      </button>
+      <button type="button" data-dp-facerack-mode="2d" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="server" class="w-4 h-4 text-teal-400 shrink-0"></i>
+        <span class="flex-1 text-left">Fackrack 2D</span>
+      </button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">ระบบไฟฟ้า</div>
+      <button type="button" data-dp-nav="upsi" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span class="flex-1 text-left">UPSI &amp; PDU</span>
+      </button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">บัญชี</div>
+      <button type="button" id="menuDesktopSidebarLogoutBtn" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 transition cursor-pointer">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1 text-left">ออกจากระบบ</span>
+      </button>
+    </nav>
+
+    <div class="px-4 py-3.5 border-t border-slate-800/80 text-[11px] text-slate-500 shrink-0">
+      <div class="font-semibold text-slate-400">INET-IDC4 Dashboard</div>
+      <div>Phase 1 · 544 Racks</div>
+    </div>
+  </aside>
+
+  <header id="dpGlobalTopbar" class="px-5 items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0 flex-1 max-w-md">
+      <button id="menuSidebarToggleBtn" type="button" title="ซ่อน/แสดงแถบเมนู Dashboard" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 inline-flex items-center gap-1.5 text-sky-300 text-xs font-semibold transition shrink-0 cursor-pointer">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+        <span id="dpToggleSidebarLabel">ซ่อนเมนู</span>
+      </button>
+      <div class="relative flex-1 min-w-0">
+        <input id="menuDesktopSearchInput" type="text" placeholder="ค้นหาตู้ Rack เช่น R01-01..." class="w-full h-9 pl-3.5 pr-9 rounded-lg bg-[#162640] border border-slate-700/70 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 transition" />
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <div id="menuDesktopSearchResults" class="hidden absolute left-0 right-0 top-10 z-50 bg-[#0f1c31] border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" data-dp-hall-mode="2d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-blue-600/30 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">Layout 2D</button>
+      <button type="button" data-dp-hall-mode="3d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-sky-600/30 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">Layout 3D</button>
+      <button type="button" data-dp-facerack-mode="3d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-emerald-600/30 border border-slate-700/70 text-emerald-300 text-xs font-semibold transition cursor-pointer">Fackrack 3D</button>
+      <button type="button" data-dp-facerack-mode="2d" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-teal-600/30 border border-slate-700/70 text-teal-300 text-xs font-semibold transition cursor-pointer">Fackrack 2D</button>
+      <button id="menuDesktopDeviceBadge" type="button" title="สลับโหมดหน้าจอ (Auto / มือถือ / แท็บเล็ต / คอมพิวเตอร์)" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
+        <span id="menuDesktopDeviceLabel">💻 คอมพิวเตอร์</span>
+      </button>
+      <div class="h-9 px-3 rounded-lg bg-[#162640] border border-slate-700/70 flex items-center gap-2 text-xs text-slate-200">
+        <i data-lucide="user" class="w-3.5 h-3.5 text-indigo-300"></i>
+        <span id="menuDesktopUserBadge" class="font-semibold">ผู้ใช้: -</span>
+      </div>
+      <button id="menuDesktopLogoutBtn" type="button" class="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+  </header>
+
   <!-- ================= PAGE 1.5: MAIN MENU (PHASE 1 & 2) ================= -->
   <section id="menuPage" class="hidden min-h-screen idc4-bg-app">
     <!-- ===== DESKTOP MENU VIEW (Deposito-style dark dashboard) ===== -->
     <div id="menuDesktopView">
-      <aside class="dp-sidebar shrink-0">
-        <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-800/80">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-sky-900/40">
-            <i data-lucide="server" class="w-5 h-5 text-white"></i>
-          </div>
-          <div class="dp-hide-collapsed min-w-0">
-            <div class="text-base font-extrabold tracking-wide text-white leading-tight">INET-IDC4</div>
-            <div class="text-[11px] text-sky-400 font-medium truncate">Data Center Portal</div>
-          </div>
-        </div>
-
-        <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
-          <button type="button" data-dp-action="dashboard" class="dp-nav-item dp-nav-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-400 shrink-0"></i>
-            <span class="dp-hide-collapsed flex-1 text-left">Dashboard</span>
-            <i data-lucide="chevron-down" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-400"></i>
-          </button>
-          <div class="dp-hide-collapsed pl-8 pr-2 py-1 space-y-1 text-xs">
-            <button type="button" data-dp-action="dashboard" class="w-full flex items-center gap-2 py-1.5 text-sky-300 font-semibold cursor-pointer">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-              <span>ภาพรวม Phase 1</span>
-            </button>
-            <button type="button" data-dp-hall-mode="2d" class="w-full flex items-center gap-2 py-1.5 text-slate-400 hover:text-white transition cursor-pointer">
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-              <span>Layout 2D</span>
-            </button>
-            <button type="button" data-dp-hall-mode="3d" class="w-full flex items-center gap-2 py-1.5 text-slate-400 hover:text-white transition cursor-pointer">
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-              <span>Layout 3D</span>
-            </button>
-          </div>
-
-          <div class="dp-hide-collapsed pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">เมนูหลัก</div>
-
-          <button type="button" data-menu-nav="hall" data-menu-phase="1" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
-            <i data-lucide="layout-grid" class="w-4 h-4 text-blue-400 shrink-0"></i>
-            <span class="dp-hide-collapsed flex-1 text-left">Layout Phase 1</span>
-            <i data-lucide="chevron-right" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-500"></i>
-          </button>
-
-          <button type="button" data-menu-nav="facerack" data-menu-phase="1" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
-            <i data-lucide="server" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <span class="dp-hide-collapsed flex-1 text-left">Fackrack Phase 1</span>
-            <i data-lucide="chevron-right" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-500"></i>
-          </button>
-
-          <button type="button" data-menu-nav="upsi" data-menu-phase="1" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
-            <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0"></i>
-            <span class="dp-hide-collapsed flex-1 text-left">ระบบจ่ายไฟ UPSI</span>
-            <i data-lucide="chevron-right" class="dp-hide-collapsed w-3.5 h-3.5 text-slate-500"></i>
-          </button>
-
-          <div class="dp-hide-collapsed pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">ระบบ</div>
-
-          <button type="button" id="menuDesktopSidebarLogoutBtn" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 transition cursor-pointer">
-            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-            <span class="dp-hide-collapsed flex-1 text-left">ออกจากระบบ</span>
-          </button>
-        </nav>
-
-        <div class="dp-hide-collapsed px-4 py-3.5 border-t border-slate-800/80 text-[11px] text-slate-500">
-          <div class="font-semibold text-slate-400">INET-IDC4 Dashboard</div>
-          <div>Phase 1 · 544 Racks</div>
-        </div>
-      </aside>
-
-      <div class="flex-1 min-w-0 flex flex-col">
-        <!-- Top Bar -->
-        <header class="h-16 px-5 bg-[#0d192b]/95 border-b border-slate-800/80 flex items-center justify-between gap-4 shrink-0">
-          <div class="flex items-center gap-3 min-w-0 flex-1 max-w-md">
-            <button id="menuSidebarToggleBtn" type="button" title="ย่อ/ขยายเมนูด้านข้าง" class="w-9 h-9 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 flex items-center justify-center text-sky-300 transition shrink-0 cursor-pointer">
-              <i data-lucide="menu" class="w-4 h-4"></i>
-            </button>
-            <div class="relative flex-1 min-w-0">
-              <input id="menuDesktopSearchInput" type="text" placeholder="ค้นหาตู้ Rack เช่น R01-01..." class="w-full h-9 pl-3.5 pr-9 rounded-lg bg-[#162640] border border-slate-700/70 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 transition" />
-              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <div id="menuDesktopSearchResults" class="hidden absolute left-0 right-0 top-10 z-50 bg-[#0f1c31] border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-menu-nav="hall" data-menu-phase="1" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-blue-600/30 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
-              Layout 2D/3D
-            </button>
-            <button type="button" data-menu-nav="facerack" data-menu-phase="1" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-emerald-600/30 border border-slate-700/70 text-emerald-300 text-xs font-semibold transition cursor-pointer">
-              Fackrack 42U
-            </button>
-            <button id="menuDesktopDeviceBadge" type="button" title="สลับโหมดหน้าจอ (Auto / มือถือ / แท็บเล็ต / คอมพิวเตอร์)" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
-              <span id="menuDesktopDeviceLabel">💻 คอมพิวเตอร์</span>
-            </button>
-            <div class="h-9 px-3 rounded-lg bg-[#162640] border border-slate-700/70 flex items-center gap-2 text-xs text-slate-200">
-              <span class="w-5 h-5 rounded-full bg-indigo-500/30 border border-indigo-400/50 flex items-center justify-center text-[10px] font-bold text-indigo-200">
-                <i data-lucide="user" class="w-3 h-3"></i>
-              </span>
-              <span id="menuDesktopUserBadge" class="font-semibold">ผู้ใช้: -</span>
-            </div>
-            <button id="menuDesktopLogoutBtn" type="button" class="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>Logout</span>
-            </button>
-          </div>
-        </header>
-
-        <!-- Dashboard Main Body -->
-        <div class="flex-1 p-5 space-y-5 overflow-y-auto">
+      <div class="flex-1 p-5 space-y-5 overflow-y-auto">
           <!-- Row 1: 4 KPI Stat Cards -->
           <div id="menuDesktopKpiGrid" class="grid grid-cols-4 gap-4"></div>
 
@@ -961,7 +988,6 @@
           </div>
         </div>
       </div>
-    </div>
 
     <!-- ===== MOBILE / TABLET MENU VIEW (Original design preserved) ===== -->
     <div id="menuMobileView">
@@ -5505,22 +5531,24 @@
       zStats.forEach(z => { zMap[z.key] = z; });
 
       pRacks.forEach(r => {
-        const info = usageMap[r.id] || { uSet: new Set(), onlineCount: 0, usedU: 0 };
+        const info = usageMap[r.id];
+        const usedU = info && info.uSet ? info.uSet.size : 0;
+        const devCnt = info ? (info.count || 0) : 0;
         const st = getRackPowerStatus(info);
         const zs = zMap[r.areaKey];
         if (zs) zs.total++;
-        totalUsedU += (info.uSet ? info.uSet.size : (info.usedU || 0));
-        if (st === 'empty') {
+        totalUsedU += usedU;
+        if (devCnt === 0 || usedU === 0 || st === 'empty') {
           if (zs) zs.empty++;
         } else {
           usedCount++;
-          if (st === 'inactive') {
+          if (usedU >= 41) {
+            fullCount++;
+            if (zs) zs.full++;
+          }
+          if (st === 'power_off') {
             inactiveCount++;
             if (zs) zs.inactive++;
-          } else if (st === 'full') {
-            activeCount++;
-            fullCount++;
-            if (zs) { zs.active++; zs.full++; }
           } else {
             activeCount++;
             if (zs) zs.active++;
@@ -5550,7 +5578,7 @@
       `).join('');
 
       // Zone Utilization Line Chart (Inline SVG)
-      const lw = 520, lh = 195, lpL = 36, lpR = 18, lpT = 18, lpB = 34;
+      const lw = 520, lh = 195, lpL = 38, lpR = 36, lpT = 18, lpB = 34;
       const plotW = lw - lpL - lpR, plotH = lh - lpT - lpB;
       const pts = zStats.map((z, i) => {
         const pct = z.total ? (((z.active + z.inactive) / z.total) * 100) : 0;
@@ -5612,14 +5640,19 @@
       barEl.innerHTML = `<svg viewBox="0 0 ${bw} ${bh}" class="w-full h-full">${bGrid}${bars}</svg>`;
 
       // Section Overview (Clickable Mini Tiles grouped by zone)
-      const tileColor = st => st === 'full' ? '#f43f5e' : st === 'active' ? '#34d399' : st === 'inactive' ? '#fbbf24' : '#f8efe0';
+      const tileColor = (st, usedU) => {
+        if (st === 'empty' || usedU === 0) return '#f8efe0';
+        if (usedU >= 41) return '#f43f5e';
+        if (st === 'power_off') return '#fbbf24';
+        return '#34d399';
+      };
       const renderZoneTiles = (key, title, cols) => {
         const list = pRacks.filter(r => r.areaKey === key);
         const tiles = list.map(r => {
-          const info = usageMap[r.id] || { uSet: new Set(), onlineCount: 0, usedU: 0 };
+          const info = usageMap[r.id];
+          const usedU = info && info.uSet ? info.uSet.size : 0;
           const st = getRackPowerStatus(info);
-          const usedU = info.uSet ? info.uSet.size : (info.usedU || 0);
-          return `<button type="button" data-dp-open-rack="${r.id}" title="${escapeHTML(r.id)} (${usedU}/42U)" class="dp-tile" style="background:${tileColor(st)};"></button>`;
+          return `<button type="button" data-dp-open-rack="${r.id}" title="${escapeHTML(r.id)} (${usedU}/42U)" class="dp-tile" style="background:${tileColor(st, usedU)};"></button>`;
         }).join('');
         return `<div>
           <div class="text-[10px] font-semibold text-slate-400 mb-1">${title} (${list.length})</div>
@@ -5835,6 +5868,9 @@
           });
         }
       }
+      const dUserGlobal = document.getElementById('menuDesktopUserBadge');
+      if (dUserGlobal) dUserGlobal.textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
+      syncDesktopSidebarActive(page);
       saveNavState();
       if (window.lucide) lucide.createIcons();
     }
@@ -8246,18 +8282,51 @@
       });
     });
     document.getElementById('menuLogoutBtn').addEventListener('click', () => logoutUser(false));
+    function syncDesktopSidebarActive(page) {
+      document.querySelectorAll('#dpGlobalSidebar .dp-nav-item').forEach(el => {
+        el.classList.remove('dp-nav-active');
+      });
+      let selector = '[data-dp-nav="menu"]';
+      if (page === 'hall') selector = `[data-dp-hall-mode="${hallMode}"]`;
+      else if (page === 'facerack') selector = `[data-dp-facerack-mode="${viewMode}"]`;
+      else if (page === 'upsi' || page === 'upsDetail') selector = '[data-dp-nav="upsi"]';
+      document.querySelector(`#dpGlobalSidebar ${selector}`)?.classList.add('dp-nav-active');
+    }
+    function toggleDesktopSidebarHidden() {
+      const hidden = document.documentElement.classList.toggle('dp-sidebar-hidden');
+      const lbl = document.getElementById('dpToggleSidebarLabel');
+      if (lbl) lbl.textContent = hidden ? 'แสดงเมนู' : 'ซ่อนเมนู';
+      setTimeout(() => {
+        if (typeof resizeHall3D === 'function') resizeHall3D();
+        if (typeof resize3D === 'function') resize3D();
+      }, 240);
+    }
     document.getElementById('menuDesktopLogoutBtn')?.addEventListener('click', () => logoutUser(false));
     document.getElementById('menuDesktopSidebarLogoutBtn')?.addEventListener('click', () => logoutUser(false));
     document.getElementById('menuDesktopDeviceBadge')?.addEventListener('click', cycleDeviceMode);
-    document.getElementById('menuSidebarToggleBtn')?.addEventListener('click', () => {
-      document.getElementById('menuDesktopView')?.classList.toggle('sidebar-collapsed');
-    });
-    document.getElementById('menuDesktopView')?.addEventListener('click', (e) => {
+    document.getElementById('menuSidebarToggleBtn')?.addEventListener('click', toggleDesktopSidebarHidden);
+    document.getElementById('dpSidebarCloseBtn')?.addEventListener('click', toggleDesktopSidebarHidden);
+
+    function handleDpShellClick(e) {
+      const navBtn = e.target.closest('[data-dp-nav]');
+      if (navBtn) {
+        navigateTo(navBtn.dataset.dpNav, 1);
+        return;
+      }
       const hm = e.target.closest('[data-dp-hall-mode]');
       if (hm) {
-        hallMode = hm.dataset.dpHallMode === '3d' ? '3d' : '2d';
+        const mode = hm.dataset.dpHallMode === '3d' ? '3d' : '2d';
         navigateTo('hall', 1);
-        setHallMode(hallMode);
+        if (typeof setHallMode === 'function') setHallMode(mode);
+        syncDesktopSidebarActive('hall');
+        return;
+      }
+      const fm = e.target.closest('[data-dp-facerack-mode]');
+      if (fm) {
+        const mode = fm.dataset.dpFacerackMode === '2d' ? '2d' : '3d';
+        navigateTo('facerack', 1);
+        if (typeof setViewMode === 'function') setViewMode(mode);
+        syncDesktopSidebarActive('facerack');
         return;
       }
       const rkBtn = e.target.closest('[data-dp-open-rack]');
@@ -8270,7 +8339,10 @@
         document.getElementById('menuDesktopSearchResults')?.classList.add('hidden');
         openRackFromHall(sr.dataset.dpSearchRack);
       }
-    });
+    }
+    document.getElementById('dpGlobalSidebar')?.addEventListener('click', handleDpShellClick);
+    document.getElementById('dpGlobalTopbar')?.addEventListener('click', handleDpShellClick);
+    document.getElementById('menuDesktopView')?.addEventListener('click', handleDpShellClick);
     document.getElementById('menuDesktopSearchInput')?.addEventListener('input', (e) => {
       const q = (e.target.value || '').trim().toUpperCase();
       const box = document.getElementById('menuDesktopSearchResults');
