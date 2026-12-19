@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-18T21:04:44.223Z -->
+<!-- Built by npm run build at 2026-12-19T20:00:48.532Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -2374,8 +2374,27 @@
     const GAS_URL_KEY = 'idc4_gas_url';
     // หากต้องการฝัง URL ของ Google Apps Script Web App (.../exec) แบบถาวร ให้ใส่ในตัวแปรนี้:
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzxinxeitLqaKhkeAjdt0kQt_QhShu_yIcS_8Cypwh6H2_wT2Px3IE7f5dQOEzpju-PZg/exec';
+    function isValidGasUrl(url) {
+      try {
+        const u = new URL(url);
+        return u.protocol === 'https:'
+          && u.hostname === 'script.google.com'
+          && /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)
+          && !u.search
+          && !u.hash;
+      } catch (e) {
+        return false;
+      }
+    }
     function getGasUrl() {
-      try { return (GAS_WEBAPP_URL || localStorage.getItem(GAS_URL_KEY) || '').trim(); } catch (e) { return GAS_WEBAPP_URL.trim(); }
+      const fixed = GAS_WEBAPP_URL.trim();
+      if (fixed) return isValidGasUrl(fixed) ? fixed : '';
+      try {
+        const saved = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+        return isValidGasUrl(saved) ? saved : '';
+      } catch (e) {
+        return '';
+      }
     }
     var isServerMode = window.location.protocol !== 'file:' || Boolean(getGasUrl());
     const TOKEN_KEY = 'idc4_token';
@@ -2413,7 +2432,7 @@
         ...options,
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) }
       });
-      if (res.status === 401 && url !== '/api/login') {
+      if (res.status === 401 && url !== '/api/login' && url !== '/api/register-password') {
         sessionStorage.removeItem(TOKEN_KEY);
         logoutUser(true);
       }
@@ -2678,7 +2697,7 @@
         return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3,3" />
           <text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${v.toFixed(unitLabel === 'PUE' ? 2 : 0)}</text>`;
       }).join('');
-      const xLabels = rows.map((r, i) => `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">${r.label}</text>`).join('');
+      const xLabels = rows.map((r, i) => `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHTML(r.label)}</text>`).join('');
       return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-44 select-none">
         ${gridLines}
         <polyline fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4,3" points="${poly('tot')}" />
@@ -3014,25 +3033,27 @@
     }
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.devices)) {
-            state.devices = parsed.devices;
-            state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
-            state.customers = Array.isArray(parsed.customers) ? parsed.customers : [];
-            state.rackWeights = parsed.rackWeights || {};
-            state.rackNames = parsed.rackNames || {};
-            state.rackCustomerNos = parsed.rackCustomerNos || {};
-            state.rackPowerSources = parsed.rackPowerSources || {};
-            if (parsed.selectedRackId && state.rackMap[parsed.selectedRackId]) {
-              state.selectedRackId = parsed.selectedRackId;
+      if (!isServerMode) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.devices)) {
+              state.devices = parsed.devices;
+              state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+              state.customers = Array.isArray(parsed.customers) ? parsed.customers : [];
+              state.rackWeights = parsed.rackWeights || {};
+              state.rackNames = parsed.rackNames || {};
+              state.rackCustomerNos = parsed.rackCustomerNos || {};
+              state.rackPowerSources = parsed.rackPowerSources || {};
+              if (parsed.selectedRackId && state.rackMap[parsed.selectedRackId]) {
+                state.selectedRackId = parsed.selectedRackId;
+              }
+              return;
             }
-            return;
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
       state.devices = INITIAL_DEVICES.map(d => ({ ...d }));
       state.logs = [];
       state.customers = INITIAL_CUSTOMERS.map(c => ({ ...c }));
@@ -3041,6 +3062,7 @@
     }
 
     function saveState() {
+      if (isServerMode) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           devices: state.devices,
@@ -3121,7 +3143,7 @@
         }
       });
 
-      rowSel.innerHTML = uniqueRows.map(rw => `<option value="${rw.key}" ${rw.key === currentRack.rowKey ? 'selected' : ''}>${rw.label}</option>`).join('');
+      rowSel.innerHTML = uniqueRows.map(rw => `<option value="${escapeHTML(rw.key)}" ${rw.key === currentRack.rowKey ? 'selected' : ''}>${escapeHTML(rw.label)}</option>`).join('');
       rowSel.classList.toggle('hidden', uniqueRows.length <= 1);
 
       const deviceCountByRack = {};
@@ -3133,7 +3155,7 @@
       rackSel.innerHTML = rowRacks.map((r, idx) => {
         const cnt = deviceCountByRack[r.id] || 0;
         const suffix = cnt > 0 ? ` [${cnt} dev]` : '';
-        return `<option value="${r.id}" ${r.id === currentRack.id ? 'selected' : ''}>Rack ${idx + 1}${suffix}</option>`;
+        return `<option value="${escapeHTML(r.id)}" ${r.id === currentRack.id ? 'selected' : ''}>Rack ${idx + 1}${suffix}</option>`;
       }).join('');
     }
 
@@ -3300,7 +3322,9 @@
           const isMatch = matchedIds.has(dev.id);
           const dimClass = filtering && !isMatch ? 'opacity-30' : '';
           const ringClass = filtering && isMatch ? 'ring-2 ring-amber-400 ring-inset' : '';
-          const uRange = span > 1 ? `U${dev.uStart}–${dev.uStart + span - 1} (${span}U)` : `U${dev.uStart}`;
+          const uStartNum = Number(dev.uStart) || 0;
+          const spanNum = Number(span) || 1;
+          const uRange = spanNum > 1 ? `U${uStartNum}–${uStartNum + spanNum - 1} (${spanNum}U)` : `U${uStartNum}`;
           const powerBadge = dev.powerInput === 'Dual'
             ? '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-100/90 text-emerald-800">Dual</span>'
             : '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Single</span>';
@@ -3313,7 +3337,7 @@
           rowsHTML += `
             <div class="flex border-b border-slate-700/70">
               <div class="w-9 shrink-0 bg-slate-800 border-r border-slate-700 select-none">${uLabels}</div>
-              <button type="button" data-device-id="${dev.id}" style="min-height:${heightPx}px" class="device-slot flex-1 text-left px-3 py-1.5 border-l-4 ${meta.border} ${meta.bg} ${dimClass} ${ringClass} transition flex flex-col justify-center gap-1.5 border-b border-slate-200/80">
+              <button type="button" data-device-id="${escapeHTML(dev.id)}" style="min-height:${Number(heightPx) || 34}px" class="device-slot flex-1 text-left px-3 py-1.5 border-l-4 ${meta.border} ${meta.bg} ${dimClass} ${ringClass} transition flex flex-col justify-center gap-1.5 border-b border-slate-200/80">
                 <div class="w-full flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -3356,7 +3380,7 @@
           rowsHTML += `
             <div class="flex border-b border-slate-700/50 h-[34px]">
               <div class="w-9 shrink-0 bg-slate-800 border-r border-slate-700 flex items-center justify-center text-[11px] font-mono-code text-slate-400 select-none">${u}</div>
-              <button type="button" data-empty-u="${u}" data-empty-face="${faceSide}" class="empty-slot flex-1 bg-slate-900/95 hover:bg-slate-800/90 text-slate-600 hover:text-blue-300 text-[11px] flex items-center justify-center gap-1 transition group">
+              <button type="button" data-empty-u="${Number(u) || 0}" data-empty-face="${escapeHTML(faceSide)}" class="empty-slot flex-1 bg-slate-900/95 hover:bg-slate-800/90 text-slate-600 hover:text-blue-300 text-[11px] flex items-center justify-center gap-1 transition group">
                 <span class="opacity-0 group-hover:opacity-100 transition">+ วางอุปกรณ์ที่ U${u}</span>
               </button>
               <div class="w-9 shrink-0 bg-slate-800 border-l border-slate-700 flex items-center justify-center text-[11px] font-mono-code text-slate-400 select-none">${u}</div>
@@ -3372,7 +3396,7 @@
         <div class="rounded-xl overflow-hidden border-2 border-slate-800 bg-slate-900 shadow-inner">
           <div class="bg-slate-800 text-slate-300 text-[11px] font-mono-code font-semibold px-3 py-1.5 flex items-center justify-between border-b border-slate-700">
             <span>${headerTitle}</span>
-            <span>${rack.rackCode}</span>
+            <span>${escapeHTML(rack.rackCode)}</span>
           </div>
           ${rowsHTML}
         </div>`;
@@ -3417,7 +3441,7 @@
         const uLabel = d.uHeight > 1 ? `U${d.uStart}-${d.uStart + d.uHeight - 1}` : `U${d.uStart}`;
         const rackBadge = state.searchScope === 'all' ? `<span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${escapeHTML(d.rackId)}</span>` : '';
         return `
-          <button type="button" data-device-id="${d.id}" data-device-rack="${d.rackId}" class="device-list-item w-full text-left px-4 py-2.5 hover:bg-slate-50 transition flex items-center justify-between gap-3">
+          <button type="button" data-device-id="${escapeHTML(d.id)}" data-device-rack="${escapeHTML(d.rackId)}" class="device-list-item w-full text-left px-4 py-2.5 hover:bg-slate-50 transition flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="w-2 h-2 rounded-full ${dot} shrink-0"></span>
@@ -3434,7 +3458,7 @@
             </div>
             <div class="text-right shrink-0">
               <span class="text-xs font-mono-code font-semibold text-slate-700">${uLabel}</span>
-              <div class="text-[10px] text-slate-400 uppercase">${d.face}</div>
+              <div class="text-[10px] text-slate-400 uppercase">${escapeHTML(d.face)}</div>
             </div>
           </button>`;
       }).join('');
@@ -3605,7 +3629,12 @@
         return;
       }
 
-      const csvLines = [headers.join(','), ...dataRows.map(vals => vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))];
+      const csvCell = (v) => {
+        const s = String(v ?? '');
+        const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+      const csvLines = [headers.map(csvCell).join(','), ...dataRows.map(vals => vals.map(csvCell).join(','))];
       const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3726,7 +3755,7 @@
                 <div class="font-semibold text-slate-900 truncate">${escapeHTML(c.customerName)}</div>
                 <div class="font-mono-code text-[11px] text-slate-500">${escapeHTML(c.customerNo)}</div>
               </div>
-              <button type="button" data-del-cust="${c.id}" class="text-rose-600 hover:text-rose-700 font-medium px-2 py-1 rounded hover:bg-rose-50 shrink-0">ลบ</button>
+              <button type="button" data-del-cust="${escapeHTML(c.id)}" class="text-rose-600 hover:text-rose-700 font-medium px-2 py-1 rounded hover:bg-rose-50 shrink-0">ลบ</button>
             </div>`).join('');
         }
       }
@@ -3749,11 +3778,12 @@
     }
 
     function escapeHTML(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function renderAll() {
@@ -5756,7 +5786,7 @@
           const info = usageMap[r.id];
           const usedU = info && info.uSet ? info.uSet.size : 0;
           const st = getRackPowerStatus(info);
-          return `<button type="button" data-dp-open-rack="${r.id}" title="${escapeHTML(r.id)} (${usedU}/42U)" class="dp-tile" style="background:${tileColor(st, usedU)};"></button>`;
+          return `<button type="button" data-dp-open-rack="${escapeHTML(r.id)}" title="${escapeHTML(r.id)} (${Number(usedU) || 0}/42U)" class="dp-tile" style="background:${tileColor(st, usedU)};"></button>`;
         }).join('');
         return `<div>
           <div class="text-[10px] font-semibold text-slate-400 mb-1">${title} (${list.length})</div>
@@ -5883,11 +5913,22 @@
 
     function logoutUser(expired = false) {
       currentUser = null;
+      window._pendingRegToken = null;
       try {
         sessionStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(NAV_KEY);
         sessionStorage.removeItem(TOKEN_KEY);
+        if (isServerMode) localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
+      if (isServerMode) {
+        state.devices = [];
+        state.logs = [];
+        state.customers = [];
+        state.rackWeights = {};
+        state.rackNames = {};
+        state.rackCustomerNos = {};
+        state.rackPowerSources = {};
+      }
       navigateTo('login', null, false);
       if (expired) {
         showToast('หมดเวลาการใช้งานอัตโนมัติ (ไม่มีการใช้งานเกิน 60 นาที) กรุณาเข้าสู่ระบบใหม่', 'error');
@@ -6362,7 +6403,7 @@
     }
 
     function exportHall2DPPTX() {
-      const escXml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const escXml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
       const hex6 = (h) => String(h || '#000000').replace('#', '').toUpperCase();
       const EMU = 914400; // 1 inch = 914,400 EMU (Slide: 13.333" x 7.5" = 12192000 x 6858000 EMU)
       const emu = (inches) => Math.round(inches * EMU);
@@ -6697,8 +6738,8 @@
             const tipEven = `${idEven}${nameEven ? ' · ชื่อตู้: ' + nameEven : ''} · ใช้งาน ${uEven}/42U`;
             rowsHtml += `
               <div class="grid grid-cols-2 gap-0.5">
-                <button type="button" data-hall-rack="${idOdd}" title="${escapeHTML(tipOdd)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoOdd))}">${rk}</button>
-                <button type="button" data-hall-rack="${idEven}" title="${escapeHTML(tipEven)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoEven))}">${rk}</button>
+                <button type="button" data-hall-rack="${escapeHTML(idOdd)}" title="${escapeHTML(tipOdd)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoOdd))}">${rk}</button>
+                <button type="button" data-hall-rack="${escapeHTML(idEven)}" title="${escapeHTML(tipEven)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoEven))}">${rk}</button>
               </div>`;
           }
           return `
@@ -6731,7 +6772,7 @@
             const rName = getRackName(rk.id);
             const u = info ? info.uSet.size : 0;
             const tip = `${rk.rackCode}${rName ? ' · ชื่อตู้: ' + rName : ''} · ใช้งาน ${u}/42U`;
-            return `<button type="button" data-hall-rack="${rk.id}" title="${escapeHTML(tip)}" class="w-full h-[21px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(st)}">${idx + 1}</button>`;
+            return `<button type="button" data-hall-rack="${escapeHTML(rk.id)}" title="${escapeHTML(tip)}" class="w-full h-[21px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(st)}">${idx + 1}</button>`;
           }).join('');
         };
         return `
@@ -8397,8 +8438,8 @@
         el.classList.remove('dp-nav-active');
       });
       let selector = '[data-dp-nav="menu"]';
-      if (page === 'hall') selector = `[data-dp-hall-mode="${hallMode}"]`;
-      else if (page === 'facerack') selector = `[data-dp-facerack-mode="${viewMode}"]`;
+      if (page === 'hall') selector = `[data-dp-hall-mode="${hallMode === '3d' ? '3d' : '2d'}"]`;
+      else if (page === 'facerack') selector = `[data-dp-facerack-mode="${viewMode === '3d' ? '3d' : '2d'}"]`;
       else if (page === 'upsi' || page === 'upsDetail') selector = '[data-dp-nav="upsi"]';
       document.querySelector(`#dpGlobalSidebar ${selector}`)?.classList.add('dp-nav-active');
 
@@ -8502,7 +8543,7 @@
           const titleParts = [r.id, `${r.areaLabel} · ${r.rowLabel}`, `${r.devCount} เครื่อง · ${r.usedU}/42U`].filter(Boolean).join(' ');
           return `<button type="button" data-dp-open-rack="${escapeHTML(r.id)}" title="${escapeHTML(titleParts)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/30 text-[11px] font-mono-code text-sky-200 transition cursor-pointer">
             <span class="font-semibold">${escapeHTML(r.rackCode)}</span>
-            <span class="text-[10px] text-emerald-300">${r.usedU}U</span>
+            <span class="text-[10px] text-emerald-300">${Number(r.usedU) || 0}U</span>
           </button>`;
         }).join('');
         return `<div class="p-3 rounded-xl bg-[#162640]/75 border border-slate-800 hover:border-sky-500/40 transition flex flex-col gap-2">
@@ -8602,12 +8643,12 @@
         box.innerHTML = matches.map(m => {
           const subtitle = [m.rackName, m.custLabel].filter(Boolean).join(' · ') || m.areaLabel;
           return `
-            <button type="button" data-dp-search-rack="${m.id}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+            <button type="button" data-dp-search-rack="${escapeHTML(m.id)}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
               <div class="min-w-0">
                 <div class="font-mono-code font-bold text-sky-300 truncate">${escapeHTML(m.id)}</div>
                 <div class="text-[11px] text-slate-300 truncate">${escapeHTML(subtitle)}</div>
               </div>
-              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${m.usedU}/42U</span>
+              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${Number(m.usedU) || 0}/42U</span>
             </button>
           `;
         }).join('');
@@ -8700,12 +8741,12 @@
         box.innerHTML = matches.map(m => {
           const subtitle = [m.rackName, m.custLabel].filter(Boolean).join(' · ') || m.areaLabel;
           return `
-            <button type="button" data-fr-search-rack="${m.id}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+            <button type="button" data-fr-search-rack="${escapeHTML(m.id)}" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
               <div class="min-w-0">
                 <div class="font-mono-code font-bold text-sky-300 truncate">${escapeHTML(m.id)}</div>
                 <div class="text-[11px] text-slate-300 truncate">${escapeHTML(subtitle)}</div>
               </div>
-              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${m.usedU}/42U</span>
+              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${Number(m.usedU) || 0}/42U</span>
             </button>
           `;
         }).join('');
@@ -8788,8 +8829,8 @@
             <div class="text-[11px] font-mono-code text-slate-500 mt-0.5">A: ${escapeHTML(it.a || '-')} &nbsp;|&nbsp; B: ${escapeHTML(it.b || '-')}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-rm-edit="${it.id}" class="px-2 py-1 text-[11px] font-semibold rounded bg-slate-100 hover:bg-blue-100 text-blue-700 cursor-pointer">แก้ไข</button>
-            <button type="button" data-rm-del="${it.id}" class="px-2 py-1 text-[11px] font-semibold rounded bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">ลบ</button>
+            <button type="button" data-rm-edit="${escapeHTML(it.id)}" class="px-2 py-1 text-[11px] font-semibold rounded bg-slate-100 hover:bg-blue-100 text-blue-700 cursor-pointer">แก้ไข</button>
+            <button type="button" data-rm-del="${escapeHTML(it.id)}" class="px-2 py-1 text-[11px] font-semibold rounded bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">ลบ</button>
           </div>
         </div>
       `).join('');
@@ -9012,6 +9053,10 @@
       btn?.addEventListener('click', () => box?.classList.toggle('hidden'));
       saveBtn?.addEventListener('click', () => {
         const val = (inp?.value || '').trim();
+        if (val && !isValidGasUrl(val)) {
+          showToast('URL ต้องเป็น https://script.google.com/macros/s/.../exec เท่านั้น', 'error');
+          return;
+        }
         try {
           if (val) localStorage.setItem(GAS_URL_KEY, val);
           else localStorage.removeItem(GAS_URL_KEY);
