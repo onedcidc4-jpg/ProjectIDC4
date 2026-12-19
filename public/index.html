@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self';" />
   <title>IDC4 Fackrack — ระบบจัดการผังตู้ Rack 42U (544 Racks)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -2826,7 +2827,7 @@
       grid.innerHTML = UPSI_CATALOG.map(u => {
         const st = computeUpsiStats(currentPhase, u.id);
         const pills = u.pdus.map(p => `<span class="px-3 py-1 rounded-full text-xs font-bold shadow-sm ${p.pillCls}">${p.code}</span>`).join('');
-        return `<button type="button" data-upsi-open="${u.id}" class="group text-left bg-slate-900/90 hover:bg-slate-900 backdrop-blur-md rounded-2xl border ${u.borderClass} p-5 sm:p-6 shadow-xl transition cursor-pointer space-y-4">
+        return `<button type="button" data-upsi-open="${escapeHTML(u.id)}" class="group text-left bg-slate-900/90 hover:bg-slate-900 backdrop-blur-md rounded-2xl border ${u.borderClass} p-5 sm:p-6 shadow-xl transition cursor-pointer space-y-4">
           <div class="flex items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2.5">
@@ -3086,7 +3087,7 @@
         }
       });
 
-      rowSel.innerHTML = uniqueRows.map(rw => `<option value="${rw.key}" ${rw.key === currentRack.rowKey ? 'selected' : ''}>${rw.label}</option>`).join('');
+      rowSel.innerHTML = uniqueRows.map(rw => `<option value="${escapeHTML(rw.key)}" ${rw.key === currentRack.rowKey ? 'selected' : ''}>${escapeHTML(rw.label)}</option>`).join('');
       rowSel.classList.toggle('hidden', uniqueRows.length <= 1);
 
       const deviceCountByRack = {};
@@ -3278,7 +3279,7 @@
           rowsHTML += `
             <div class="flex border-b border-slate-700/70">
               <div class="w-9 shrink-0 bg-slate-800 border-r border-slate-700 select-none">${uLabels}</div>
-              <button type="button" data-device-id="${dev.id}" style="min-height:${heightPx}px" class="device-slot flex-1 text-left px-3 py-1.5 border-l-4 ${meta.border} ${meta.bg} ${dimClass} ${ringClass} transition flex flex-col justify-center gap-1.5 border-b border-slate-200/80">
+              <button type="button" data-device-id="${escapeHTML(dev.id)}" style="min-height:${heightPx}px" class="device-slot flex-1 text-left px-3 py-1.5 border-l-4 ${meta.border} ${meta.bg} ${dimClass} ${ringClass} transition flex flex-col justify-center gap-1.5 border-b border-slate-200/80">
                 <div class="w-full flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -3382,7 +3383,7 @@
         const uLabel = d.uHeight > 1 ? `U${d.uStart}-${d.uStart + d.uHeight - 1}` : `U${d.uStart}`;
         const rackBadge = state.searchScope === 'all' ? `<span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${escapeHTML(d.rackId)}</span>` : '';
         return `
-          <button type="button" data-device-id="${d.id}" data-device-rack="${d.rackId}" class="device-list-item w-full text-left px-4 py-2.5 hover:bg-slate-50 transition flex items-center justify-between gap-3">
+          <button type="button" data-device-id="${escapeHTML(d.id)}" data-device-rack="${escapeHTML(d.rackId)}" class="device-list-item w-full text-left px-4 py-2.5 hover:bg-slate-50 transition flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="w-2 h-2 rounded-full ${dot} shrink-0"></span>
@@ -3691,7 +3692,7 @@
                 <div class="font-semibold text-slate-900 truncate">${escapeHTML(c.customerName)}</div>
                 <div class="font-mono-code text-[11px] text-slate-500">${escapeHTML(c.customerNo)}</div>
               </div>
-              <button type="button" data-del-cust="${c.id}" class="text-rose-600 hover:text-rose-700 font-medium px-2 py-1 rounded hover:bg-rose-50 shrink-0">ลบ</button>
+              <button type="button" data-del-cust="${escapeHTML(c.id)}" class="text-rose-600 hover:text-rose-700 font-medium px-2 py-1 rounded hover:bg-rose-50 shrink-0">ลบ</button>
             </div>`).join('');
         }
       }
@@ -3718,7 +3719,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function renderAll() {
@@ -5676,7 +5678,7 @@
           const info = usageMap[r.id];
           const usedU = info && info.uSet ? info.uSet.size : 0;
           const st = getRackPowerStatus(info);
-          return `<button type="button" data-dp-open-rack="${r.id}" title="${escapeHTML(r.id)} (${usedU}/42U)" class="dp-tile" style="background:${tileColor(st, usedU)};"></button>`;
+          return `<button type="button" data-dp-open-rack="${escapeHTML(r.id)}" title="${escapeHTML(r.id)} (${usedU}/42U)" class="dp-tile" style="background:${tileColor(st, usedU)};"></button>`;
         }).join('');
         return `<div>
           <div class="text-[10px] font-semibold text-slate-400 mb-1">${title} (${list.length})</div>
@@ -5807,7 +5809,16 @@
         sessionStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(NAV_KEY);
         sessionStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
+      if (typeof state === 'object' && state) {
+        state.devices = [];
+        state.logs = [];
+        state.rackNames = {};
+        state.rackCustomerNos = {};
+        state.rackPowerSources = {};
+        state.customers = [];
+      }
       navigateTo('login', null, false);
       if (expired) {
         showToast('หมดเวลาการใช้งานอัตโนมัติ (ไม่มีการใช้งานเกิน 60 นาที) กรุณาเข้าสู่ระบบใหม่', 'error');
@@ -6617,8 +6628,8 @@
             const tipEven = `${idEven}${nameEven ? ' · ชื่อตู้: ' + nameEven : ''} · ใช้งาน ${uEven}/42U`;
             rowsHtml += `
               <div class="grid grid-cols-2 gap-0.5">
-                <button type="button" data-hall-rack="${idOdd}" title="${escapeHTML(tipOdd)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoOdd))}">${rk}</button>
-                <button type="button" data-hall-rack="${idEven}" title="${escapeHTML(tipEven)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoEven))}">${rk}</button>
+                <button type="button" data-hall-rack="${escapeHTML(idOdd)}" title="${escapeHTML(tipOdd)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoOdd))}">${rk}</button>
+                <button type="button" data-hall-rack="${escapeHTML(idEven)}" title="${escapeHTML(tipEven)}" class="h-[22px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(getRackPowerStatus(infoEven))}">${rk}</button>
               </div>`;
           }
           return `
@@ -6651,7 +6662,7 @@
             const rName = getRackName(rk.id);
             const u = info ? info.uSet.size : 0;
             const tip = `${rk.rackCode}${rName ? ' · ชื่อตู้: ' + rName : ''} · ใช้งาน ${u}/42U`;
-            return `<button type="button" data-hall-rack="${rk.id}" title="${escapeHTML(tip)}" class="w-full h-[21px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(st)}">${idx + 1}</button>`;
+            return `<button type="button" data-hall-rack="${escapeHTML(rk.id)}" title="${escapeHTML(tip)}" class="w-full h-[21px] text-[10px] font-bold font-mono-code rounded-[2px] transition ${getStatusCls(st)}">${idx + 1}</button>`;
           }).join('');
         };
         return `
@@ -8708,8 +8719,8 @@
             <div class="text-[11px] font-mono-code text-slate-500 mt-0.5">A: ${escapeHTML(it.a || '-')} &nbsp;|&nbsp; B: ${escapeHTML(it.b || '-')}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-rm-edit="${it.id}" class="px-2 py-1 text-[11px] font-semibold rounded bg-slate-100 hover:bg-blue-100 text-blue-700 cursor-pointer">แก้ไข</button>
-            <button type="button" data-rm-del="${it.id}" class="px-2 py-1 text-[11px] font-semibold rounded bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">ลบ</button>
+            <button type="button" data-rm-edit="${escapeHTML(it.id)}" class="px-2 py-1 text-[11px] font-semibold rounded bg-slate-100 hover:bg-blue-100 text-blue-700 cursor-pointer">แก้ไข</button>
+            <button type="button" data-rm-del="${escapeHTML(it.id)}" class="px-2 py-1 text-[11px] font-semibold rounded bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">ลบ</button>
           </div>
         </div>
       `).join('');
@@ -8919,6 +8930,16 @@
       const btn = document.getElementById('toggleGasConfigBtn');
       const box = document.getElementById('gasConfigBox');
       const inp = document.getElementById('gasUrlInput');
+    if (GAS_WEBAPP_URL && inp) {
+      inp.readOnly = true;
+      inp.title = 'URL ถูกล็อกไว้ในโค้ดแล้ว เพื่อป้องกันการแก้ไขผิดพลาด';
+      const saveGasBtn = document.getElementById('saveGasUrlBtn');
+      const clearGasBtn = document.getElementById('clearGasUrlBtn');
+      if (saveGasBtn) saveGasBtn.classList.add('hidden');
+      if (clearGasBtn) clearGasBtn.classList.add('hidden');
+      const toggleGasBtn = document.getElementById('toggleGasConfigBtn');
+      if (toggleGasBtn) toggleGasBtn.title = 'เชื่อมต่อ GAS Backend หลักแล้ว (โหมดอ่านอย่างเดียว)';
+    }
       const dot = document.getElementById('gasStatusDot');
       const saveBtn = document.getElementById('saveGasUrlBtn');
       const clearBtn = document.getElementById('clearGasUrlBtn');
