@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-20T12:56:59.855Z -->
+<!-- Built by npm run build at 2026-12-20T13:14:27.952Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -452,11 +452,18 @@
       color: #f8fafc;
       box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.24);
     }
-    #menuDesktopView .dp-card {
+    #menuDesktopView .dp-card,
+    #upsiPage .dp-card,
+    #upsDetailPage .dp-card {
       background: #0f1c31;
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 14px;
-      box-shadow: 0 10px 28px -12px rgba(2, 8, 23, 0.65);
+      box-shadow: 0 10px 28px -12px rgba(2, 8, 23, 0.72);
+    }
+    #upsiPage,
+    #upsDetailPage {
+      background: #17233b !important;
+      background-image: none !important;
     }
     #menuDesktopView .dp-tile {
       width: 11px;
@@ -2852,25 +2859,31 @@
       };
     }
 
-    // === IDC4 SLD Topology (Source: INET4-E-401-1 R1 & INET4-E-401-2 R1, IFC 11.12.2026) ===
+    // === IDC4 SLD Topology (Verified Full Set: INET4-E-401 to INET4-E-436, IFC R1, 11.12.2026) ===
     let activeSldDay = 1;
     const SLD_DATA = {
       1: {
         dayLabel: 'DAY 1 (DC Hall Zone 1)',
-        drawingNo: 'INET4-E-401-1 R1',
+        drawingNo: 'INET4-E-401-1 R1 (E-402..E-419)',
         mvName: 'MV-1 (22kV Switchgear)',
+        buswayName: 'IT-BUSWAY-DC-1',
         txGen: [
-          { tx: 'TX-1A', kva: '2,500 kVA', gen: 'GEN-1A', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-1A', color: 'rose' },
-          { tx: 'TX-1B', kva: '2,500 kVA', gen: 'GEN-1B', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-1B', color: 'sky' },
-          { tx: 'TX-1C', kva: '2,000 kVA', gen: 'GEN-1C', genCap: '1,600 kW / 2,000 kVA', mdb: 'MDB-1C (Cooling/Mech)', color: 'amber' },
-          { tx: 'TX-CASHER', kva: '2,500 kVA', gen: 'GEN-CASHER', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-CASHER', color: 'purple' }
+          { tx: 'TX-1A', kva: '2,500 kVA', gen: 'GEN-1A', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-1A (E-402)', color: 'rose' },
+          { tx: 'TX-1B', kva: '2,500 kVA', gen: 'GEN-1B', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-1B (E-411)', color: 'sky' },
+          { tx: 'TX-1C', kva: '2,000 kVA', gen: 'GEN-1C', genCap: '1,600 kW / 2,000 kVA', mdb: 'MDB-1C Cooling/Mech (E-414)', color: 'amber' },
+          { tx: 'TX-CASHER', kva: '2,500 kVA', gen: 'GEN-CASHER', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-CASHER Shared (E-419)', color: 'purple' }
         ],
         upsGroups: [
-          { id: '1A', title: 'IT-UPS-O-1A', inBus: 'IT-UPS-I-1A (3200A)', units: ['IT-UPS-1A1 (1,200 kW)', 'IT-UPS-1A2 (1,200 kW)'], batt: 'IT-BATT-1A1/1A2 · 10 min @ 1,000 kW', extra: ['NDB-1A', 'TELCO-1A'], color: 'rose', pdus: ['PDU-1A1','PDU-1A2','PDU-1A3','PDU-1C1','PDU-1C2','PDU-1C3'] },
-          { id: '1B', title: 'IT-UPS-O-1B', inBus: 'IT-UPS-I-1B (3200A)', units: ['IT-UPS-1B1 (1,200 kW)', 'IT-UPS-1B2 (1,200 kW)'], batt: 'IT-BATT-1B1/1B2 · 10 min @ 1,000 kW', extra: ['NDB-1B', 'TELCO-1B'], color: 'sky', pdus: ['PDU-1B1','PDU-1B2','PDU-1B3','PDU-1D1','PDU-1D2','PDU-1D3'] }
+          { id: '1A', title: 'IT-UPS-O-1A (E-404)', inBus: 'IT-UPS-I-1A (3200A · E-403)', units: ['IT-UPS-1A1 (1,200 kW)', 'IT-UPS-1A2 (1,200 kW)'], batt: 'IT-BATT-1A1/1A2 · 10 min @ 1,000 kW', extra: ['NDB-1A', 'TELCO-1A'], color: 'rose', pdus: ['PDU-1A1','PDU-1A2','PDU-1A3','PDU-1C1','PDU-1C2','PDU-1C3'] },
+          { id: '1B', title: 'IT-UPS-O-1B (E-413)', inBus: 'IT-UPS-I-1B (3200A · E-412)', units: ['IT-UPS-1B1 (1,200 kW)', 'IT-UPS-1B2 (1,200 kW)'], batt: 'IT-BATT-1B1/1B2 · 10 min @ 1,000 kW', extra: ['NDB-1B', 'TELCO-1B'], color: 'sky', pdus: ['PDU-1B1','PDU-1B2','PDU-1B3','PDU-1D1','PDU-1D2','PDU-1D3'] }
         ],
         mechUps: ['M-UPS-1-1A (150 kW · 5 min)', 'M-UPS-1-1B (150 kW · 5 min)'],
-        cracDbs: 'CRAC-DB-1A1..1B3 (16 Data Hall CRACs + NW/TEL @ 13.2 kW)',
+        cracDbs: 'M-SMSB-1A/1B (E-415..416) · CRAC-DB-1A1..1B3 (E-417) · EDB/M-EDB-1A/1B (E-418)',
+        casherFeeders: [
+          'IT-UPS-I-1A', 'IT-UPS-I-1B', '1COMP-1 (700AT)', '1COMP-2 (700AT)',
+          'M-SMSB-1A/1B (400AT)', 'EDB-1A/1B (150AT)', 'M-EDB-1A/1B (370AT)'
+        ],
+        cadNotes: [],
         rows: [
           { row: 'Row A', pair: 'A-B', busA: '1A1-1', busB: '1B1-1', rKey: 'R01' },
           { row: 'Row B', pair: 'A-B', busA: '1A1-2', busB: '1B1-2', rKey: 'R02' },
@@ -2889,20 +2902,26 @@
       },
       2: {
         dayLabel: 'DAY 2 (DC Hall Zone 2)',
-        drawingNo: 'INET4-E-401-2 R1',
+        drawingNo: 'INET4-E-401-2 R1 (E-420..E-436)',
         mvName: 'MV-2 (22kV Switchgear)',
+        buswayName: 'IT-BUSWAY-DC-2',
         txGen: [
-          { tx: 'TX-2A', kva: '2,500 kVA', gen: 'GEN-2A', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-2A', color: 'rose' },
-          { tx: 'TX-2B', kva: '2,500 kVA', gen: 'GEN-2B', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-2B', color: 'sky' },
-          { tx: 'TX-2C', kva: '2,000 kVA', gen: 'GEN-2C', genCap: '1,600 kW / 2,000 kVA', mdb: 'MDB-2C (Cooling/Mech)', color: 'amber' },
-          { tx: 'TX-OFFICE', kva: '400 kVA', gen: 'GEN-OFFICE', genCap: '400 kVA Standby', mdb: 'MDB-OFFICE', color: 'emerald' }
+          { tx: 'TX-2A', kva: '2,500 kVA', gen: 'GEN-2A', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-2A (E-420)', color: 'rose' },
+          { tx: 'TX-2B', kva: '2,500 kVA', gen: 'GEN-2B', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-2B (E-429)', color: 'sky' },
+          { tx: 'TX-2C', kva: '2,000 kVA', gen: 'GEN-2C', genCap: '1,600 kW / 2,000 kVA', mdb: 'MDB-2C Cooling/Mech (E-432)', color: 'amber' },
+          { tx: 'TX-CASHER', kva: '2,500 kVA', gen: 'GEN-CASHER', genCap: 'Shared Catcher (จาก E-419)', mdb: 'MDB-CASHER → 4000A Day 2', color: 'purple' }
         ],
         upsGroups: [
-          { id: '2A', title: 'IT-UPS-O-2A', inBus: 'IT-UPS-I-2A (3200A)', units: ['IT-UPS-2A1 (1,200 kW)', 'IT-UPS-2A2 (1,200 kW)'], batt: 'IT-BATT-2A1/2A2 · 10 min @ 1,000 kW', extra: ['NDB-2A', 'TELCO-2A'], color: 'rose', pdus: ['PDU-2A1','PDU-2A2','PDU-2A3','PDU-2C1','PDU-2C2','PDU-2C3'] },
-          { id: '2B', title: 'IT-UPS-O-2B', inBus: 'IT-UPS-I-2B (3200A)', units: ['IT-UPS-2B1 (1,200 kW)', 'IT-UPS-2B2 (1,200 kW)'], batt: 'IT-BATT-2B1/2B2 · 10 min @ 1,000 kW', extra: ['NDB-2B', 'TELCO-2B'], color: 'sky', pdus: ['PDU-2B1','PDU-2B2','PDU-2B3','PDU-2D1','PDU-2D2','PDU-2D3'] }
+          { id: '2A', title: 'IT-UPS-O-2A (E-422)', inBus: 'IT-UPS-I-2A (3200A · E-421)', units: ['IT-UPS-2A1 (1,200 kW)', 'IT-UPS-2A2 (1,200 kW)'], batt: 'IT-BATT-2A1/2A2 · 10 min @ 1,000 kW', extra: ['NDB-2A', 'TELCO-2A'], color: 'rose', pdus: ['PDU-2A1','PDU-2A2','PDU-2A3','PDU-2C1','PDU-2C2','PDU-2C3'] },
+          { id: '2B', title: 'IT-UPS-O-2B (E-431)', inBus: 'IT-UPS-I-2B (3200A · E-430)', units: ['IT-UPS-2B1 (1,200 kW)', 'IT-UPS-2B2 (1,200 kW)'], batt: 'IT-BATT-2B1/2B2 · 10 min @ 1,000 kW', extra: ['NDB-2B', 'TELCO-2B'], color: 'sky', pdus: ['PDU-2B1','PDU-2B2','PDU-2B3','PDU-2D1','PDU-2D2','PDU-2D3'] }
         ],
         mechUps: ['M-UPS-2-1A (150 kW · 5 min)', 'M-UPS-2-1B (150 kW · 5 min)'],
-        cracDbs: 'CRAC-DB-2A1..2B3 (16 Data Hall CRACs + NW/TEL @ 13.2 kW)',
+        cracDbs: 'M-SMSB-2A/2B (E-433..434) · CRAC-DB-2A1..2B3 (E-435) · EDB/M-EDB-2A/2B (E-436)',
+        casherFeeders: [
+          'IT-UPS-I-2A', 'IT-UPS-I-2B', '2COMP-1 (700AT)', '2COMP-2 (700AT)',
+          'M-SMSB-2A/2B (400AT)', 'EDB-2A/2B (150AT)', 'M-EDB-2A/2B (370AT)'
+        ],
+        cadNotes: [],
         rows: [
           { row: 'Row A', pair: 'A-B', busA: '2A1-1', busB: '2B1-1', rKey: 'R01' },
           { row: 'Row B', pair: 'A-B', busA: '2A1-2', busB: '2B1-2', rKey: 'R02' },
@@ -2947,44 +2966,44 @@
       kpiEl.innerHTML = `
         <div class="dp-card p-4 flex items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] text-slate-400 font-semibold">กำลังไฟ IT UPS (${activeSldDay === 1 ? 'DAY 1' : 'DAY 2'})</div>
-            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-sky-400 mt-0.5">4.8 MW</div>
+            <div class="text-[11px] text-slate-300 font-semibold">กำลังไฟ IT UPS (${activeSldDay === 1 ? 'DAY 1' : 'DAY 2'})</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-sky-300 mt-0.5">4.8 MW</div>
             <div class="text-[10px] text-slate-400 mt-0.5">4 × 1,200 kW · แบต 10 นาที</div>
           </div>
           <div class="w-10 h-10 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0"><i data-lucide="battery-charging" class="w-5 h-5"></i></div>
         </div>
         <div class="dp-card p-4 flex items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] text-slate-400 font-semibold">ตู้ Rack ใช้งาน (Zone ${activeSldDay})</div>
-            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-emerald-400 mt-0.5">${activeZoneRacks} / ${zoneRacks.length}</div>
+            <div class="text-[11px] text-slate-300 font-semibold">ตู้ Rack ใช้งาน (Zone ${activeSldDay})</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-emerald-300 mt-0.5">${activeZoneRacks} / ${zoneRacks.length}</div>
             <div class="text-[10px] text-slate-400 mt-0.5">12 Rows (A–L) × 21 ตู้/แถว</div>
           </div>
           <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="server" class="w-5 h-5"></i></div>
         </div>
         <div class="dp-card p-4 flex items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] text-slate-400 font-semibold">PDU (Isolation TX)</div>
-            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-amber-400 mt-0.5">12 ตู้</div>
+            <div class="text-[11px] text-slate-300 font-semibold">PDU (Isolation TX)</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-amber-300 mt-0.5">12 ตู้</div>
             <div class="text-[10px] text-slate-400 mt-0.5">Normal 168 kW · Max 336 kW</div>
           </div>
           <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-5 h-5"></i></div>
         </div>
         <div class="dp-card p-4 flex items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] text-slate-400 font-semibold">ระบบสลับแหล่งจ่ายไฟ</div>
-            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-rose-400 mt-0.5">2N + MTS</div>
+            <div class="text-[11px] text-slate-300 font-semibold">ระบบสลับแหล่งจ่ายไฟ</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-rose-300 mt-0.5">2N + MTS</div>
             <div class="text-[10px] text-slate-400 mt-0.5">Sync Relay 25 · 400A Busduct</div>
           </div>
           <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
         </div>`;
 
       const tone = (c) => ({
-        rose: 'border-rose-500/45 bg-rose-950/25 text-rose-300',
-        sky: 'border-sky-500/45 bg-sky-950/25 text-sky-300',
-        amber: 'border-amber-500/45 bg-amber-950/25 text-amber-300',
-        purple: 'border-purple-500/45 bg-purple-950/25 text-purple-300',
-        emerald: 'border-emerald-500/45 bg-emerald-950/25 text-emerald-300'
-      }[c] || 'border-slate-700 bg-slate-900/60 text-slate-200');
+        rose: 'border-rose-500/50 bg-[#2a1522] text-rose-200',
+        sky: 'border-sky-500/50 bg-[#11243b] text-sky-200',
+        amber: 'border-amber-500/50 bg-[#282012] text-amber-200',
+        purple: 'border-purple-500/50 bg-[#211834] text-purple-200',
+        emerald: 'border-emerald-500/50 bg-[#112924] text-emerald-200'
+      }[c] || 'border-slate-700 bg-slate-900 text-slate-200');
 
       const pairBadge = (p) => ({
         'A-B': 'bg-sky-500/20 text-sky-300 border-sky-400/35',
@@ -2997,16 +3016,20 @@
         <div class="rounded-xl border ${tone(x.color)} p-3 flex flex-col gap-1">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-extrabold font-mono-code text-white">${escapeHTML(x.tx)}</span>
-            <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950/60 border border-slate-700/60">${escapeHTML(x.kva)}</span>
+            <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950/75 border border-slate-700/80 text-white">${escapeHTML(x.kva)}</span>
           </div>
-          <div class="text-[10px] text-slate-300 font-mono-code">⇄ ${escapeHTML(x.gen)} (${escapeHTML(x.genCap)})</div>
-          <div class="text-[10px] text-slate-400 pt-1 border-t border-white/10 font-semibold">→ ${escapeHTML(x.mdb)}</div>
+          <div class="text-[10px] text-slate-200 font-mono-code">⇄ ${escapeHTML(x.gen)} (${escapeHTML(x.genCap)})</div>
+          <div class="text-[10px] text-slate-300 pt-1 border-t border-white/10 font-semibold">→ ${escapeHTML(x.mdb)}</div>
         </div>`).join('');
+
+      const casherPills = d.casherFeeders.map(f =>
+        `<span class="px-2 py-0.5 rounded-md bg-slate-950/75 border border-purple-400/35 text-purple-200 text-[10px] font-mono-code">${escapeHTML(f)}</span>`
+      ).join('');
 
       const upsHtml = d.upsGroups.map(u => {
         const pduPills = u.pdus.map(code => {
           const isPrimary = code.includes('A') || code.includes('B');
-          return `<div class="px-2 py-1.5 rounded-lg text-center border text-[10px] font-mono-code font-bold ${isPrimary ? 'bg-slate-900/90 border-sky-500/40 text-sky-200' : 'bg-slate-900/90 border-purple-500/40 text-purple-200'}">
+          return `<div class="px-2 py-1.5 rounded-lg text-center border text-[10px] font-mono-code font-bold ${isPrimary ? 'bg-[#0b1526] border-sky-500/45 text-sky-200' : 'bg-[#0b1526] border-purple-500/45 text-purple-200'}">
             <div>${escapeHTML(code)}</div>
             <div class="text-[9px] font-normal text-slate-400">MTS · R25</div>
           </div>`;
@@ -3015,13 +3038,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-extrabold font-mono-code text-white">${escapeHTML(u.inBus)} → ${escapeHTML(u.title)}</div>
-              <div class="text-[10px] text-slate-300 mt-0.5">${escapeHTML(u.units.join(' + '))}</div>
+              <div class="text-[10px] text-slate-200 mt-0.5">${escapeHTML(u.units.join(' + '))}</div>
             </div>
-            <button type="button" data-upsi-open="${escapeHTML(u.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-white cursor-pointer transition">เปิด Dashboard →</button>
+            <button type="button" data-upsi-open="${escapeHTML(u.id)}" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-600 text-[10px] font-semibold text-white cursor-pointer transition">เปิด Dashboard →</button>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[10px]">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-mono-code">${escapeHTML(u.batt)}</span>
-            ${u.extra.map(ex => `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono-code">${escapeHTML(ex)}</span>`).join('')}
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-mono-code">${escapeHTML(u.batt)}</span>
+            ${u.extra.map(ex => `<span class="px-2 py-0.5 rounded-full bg-slate-950/70 border border-slate-600 text-slate-200 font-mono-code">${escapeHTML(ex)}</span>`).join('')}
           </div>
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1">${pduPills}</div>
         </div>`;
@@ -3029,50 +3052,67 @@
 
       const rowsHtml = d.rows.map(rw => {
         const rCount = zoneRacks.filter(r => r.rowKey === rw.rKey && usageMap[r.id] && usageMap[r.id].uSet && usageMap[r.id].uSet.size > 0).length;
-        return `<div class="rounded-lg bg-[#0d192c]/90 border border-slate-800 p-2 text-center hover:border-sky-500/40 transition">
+        return `<div class="rounded-lg bg-[#0b1526] border border-slate-700/80 p-2 text-center hover:border-sky-500/50 transition">
           <div class="text-[11px] font-bold text-slate-100">${escapeHTML(rw.row)}</div>
           <div class="inline-block mt-1 px-1.5 py-0.5 rounded border text-[9px] font-bold ${pairBadge(rw.pair)}">${escapeHTML(rw.pair)}</div>
-          <div class="text-[9px] font-mono-code text-slate-400 mt-1">${escapeHTML(rw.busA)} / ${escapeHTML(rw.busB)}</div>
+          <div class="text-[9px] font-mono-code text-slate-300 mt-1">${escapeHTML(rw.busA)} / ${escapeHTML(rw.busB)}</div>
           <div class="text-[9px] text-emerald-300 font-mono-code mt-0.5">${rCount}/21 ตู้</div>
         </div>`;
       }).join('');
 
+      const cadNotesHtml = d.cadNotes.length ? `
+        <div class="rounded-xl bg-slate-950/70 border border-amber-500/35 px-3.5 py-2.5 text-[10px] text-amber-200 space-y-1">
+          <div class="font-bold flex items-center gap-1.5 text-amber-300"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>หมายเหตุตรวจสอบแบบ CAD (IFC R1):</span></div>
+          <ul class="list-disc pl-4 space-y-0.5 text-slate-300">
+            ${d.cadNotes.map(n => `<li>${escapeHTML(n)}</li>`).join('')}
+          </ul>
+        </div>` : '';
+
       diagEl.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-          <div class="text-xs font-bold text-slate-100 flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700/80">
+          <div class="text-xs font-bold text-white flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span>${escapeHTML(d.dayLabel)} — ผังเส้นทางการจ่ายไฟ (Power Flow)</span>
           </div>
-          <span class="text-[10px] font-mono-code text-slate-400">Drawing: ${escapeHTML(d.drawingNo)}</span>
+          <span class="text-[10px] font-mono-code text-slate-300">Drawing: ${escapeHTML(d.drawingNo)}</span>
         </div>
 
         <!-- Tier 1: MV & TX/GEN -->
-        <div class="space-y-2 min-w-[680px]">
-          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div class="space-y-2.5 min-w-[680px]">
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-300">
             <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-mono-code">TIER 1 · 22kV MV</span>
             <span>${escapeHTML(d.mvName)} → RMU → Transformer / Generator (400V, 3Ø, 4W)</span>
           </div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">${txHtml}</div>
 
-          <div class="flex justify-center py-0.5 text-sky-400/70 text-xs font-mono-code">▼ ALUMINIUM BUSDUCT 4000A / 3200A (ATS 3600AT / 2800AT) ▼</div>
+          <!-- Shared Catcher Bus Strip (INET4-E-419 R1) -->
+          <div class="rounded-xl bg-[#211834] border border-purple-500/45 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11px] font-bold text-purple-200 shrink-0">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5 text-purple-300"></i>
+              <span>MDB-CASHER · BUSDUCT 4000A (${activeSldDay === 1 ? 'DAY 1' : 'DAY 2'}):</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${casherPills}</div>
+          </div>
+
+          <div class="flex justify-center py-0.5 text-sky-300 text-xs font-mono-code">▼ ALUMINIUM BUSDUCT 4000A / 3200A (ATS 3600AT / 2800AT) ▼</div>
 
           <!-- Tier 2 & 3: IT UPS + PDU Matrix -->
-          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-300">
             <span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono-code">TIER 2–3 · IT UPS &amp; PDU</span>
             <span>Modular UPS (2N) + Battery 10 min → Isolation TX PDU (Normal 168 kW / Max 336 kW · MTS + Relay 25)</span>
           </div>
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">${upsHtml}</div>
 
           <!-- Cooling UPS Strip -->
-          <div class="rounded-xl bg-amber-950/20 border border-amber-500/30 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div class="font-semibold text-amber-300 flex items-center gap-1.5"><i data-lucide="wind" class="w-3.5 h-3.5"></i><span>Cooling / Mechanical UPS:</span> <span class="font-mono-code text-amber-100">${escapeHTML(d.mechUps.join('  |  '))}</span></div>
-            <div class="text-[10px] text-slate-400 font-mono-code">${escapeHTML(d.cracDbs)}</div>
+          <div class="rounded-xl bg-[#282012] border border-amber-500/45 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="font-semibold text-amber-200 flex items-center gap-1.5"><i data-lucide="wind" class="w-3.5 h-3.5 text-amber-300"></i><span>Cooling / Mechanical UPS:</span> <span class="font-mono-code text-white">${escapeHTML(d.mechUps.join('  |  '))}</span></div>
+            <div class="text-[10px] text-slate-300 font-mono-code">${escapeHTML(d.cracDbs)}</div>
           </div>
 
-          <div class="flex justify-center py-0.5 text-emerald-400/70 text-xs font-mono-code">▼ 400A 3Ø BUS DUCT (IT-BUSWAY-DC-1 · Plug-in CB 1Ø 32A) ▼</div>
+          <div class="flex justify-center py-0.5 text-emerald-300 text-xs font-mono-code">▼ 400A 3Ø BUS DUCT (${escapeHTML(d.buswayName)} · Plug-in CB 1Ø 32A) ▼</div>
 
           <!-- Tier 4: Row A-L Pairing -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-300">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-slate-800 text-purple-300 font-mono-code">TIER 4 · ROW A–L</span>
               <span>การจับคู่ Busduct Dual-Feed (252 ตู้ / 12 Rows)</span>
@@ -3085,6 +3125,7 @@
             </div>
           </div>
           <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">${rowsHtml}</div>
+          ${cadNotesHtml}
         </div>`;
     }
 
