@@ -432,7 +432,9 @@
       padding-left: 0;
     }
     html.is-desktop.has-active-session:not(.hall-3d-fs) #dataHallPage > header,
-    html.is-desktop.has-active-session:not(.hall-3d-fs) #facerackPage > header {
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #facerackPage > header,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #upsiPage > header,
+    html.is-desktop.has-active-session:not(.hall-3d-fs) #upsDetailPage > header {
       display: none !important;
     }
 
@@ -1321,16 +1323,44 @@
       </div>
     </header>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="w-1 h-5 rounded-full bg-emerald-400"></span>
-          <h2 class="text-base sm:text-lg font-bold text-white">เลือกชุด UPSI (Zone 1 / Zone 2)</h2>
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- SLD Header & Day Switcher -->
+      <div class="dp-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center shrink-0">
+            <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight">ระบบจ่ายไฟ IDC4 — Single Line Diagram (SLD) Dashboard</h2>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-300 font-mono-code">INET4-E-401 (IFC R1)</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">สถาปัตยกรรม 2N+1 · แบบวันที่ 11.12.2026 · ออกแบบ PUE &lt; 1.30 · คลิกชุด UPS เพื่อดู Dashboard รายเครื่อง</p>
+          </div>
         </div>
-        <div class="text-xs text-slate-400">คลิกที่การ์ด UPSI เพื่อเปิดดู Dashboard รายเครื่อง</div>
+        <div class="inline-flex p-1 rounded-xl bg-slate-950/80 border border-slate-800 gap-1" id="sldDayTabs">
+          <button type="button" data-sld-day="1" class="sld-day-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow cursor-pointer transition">DAY 1 (Zone 1)</button>
+          <button type="button" data-sld-day="2" class="sld-day-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 cursor-pointer transition">DAY 2 (Zone 2)</button>
+        </div>
       </div>
 
-      <div id="upsiGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      <!-- SLD KPI Strip -->
+      <div id="sldKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Interactive SLD Power Flow Diagram -->
+      <div id="sldDiagramContainer" class="dp-card p-4 sm:p-5 space-y-4 overflow-x-auto"></div>
+
+      <!-- Interactive UPSI Cards Grid (Click to open Detail Dashboard) -->
+      <div class="space-y-3 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-1 h-5 rounded-full bg-emerald-400"></span>
+            <h3 class="text-sm sm:text-base font-bold text-white">สรุปชุด UPSI (คลิกเพื่อดูรายละเอียดรายเครื่อง)</h3>
+          </div>
+          <div class="text-xs text-slate-400">ข้อมูลตู้ Rack / Single / Dual คำนวณแบบเรียลไทม์</div>
+        </div>
+        <div id="upsiGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </div>
     </div>
   </section>
 
@@ -2821,7 +2851,257 @@
       };
     }
 
+    // === IDC4 SLD Topology (Source: INET4-E-401-1 R1 & INET4-E-401-2 R1, IFC 11.12.2026) ===
+    let activeSldDay = 1;
+    const SLD_DATA = {
+      1: {
+        dayLabel: 'DAY 1 (DC Hall Zone 1)',
+        drawingNo: 'INET4-E-401-1 R1',
+        mvName: 'MV-1 (22kV Switchgear)',
+        txGen: [
+          { tx: 'TX-1A', kva: '2,500 kVA', gen: 'GEN-1A', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-1A', color: 'rose' },
+          { tx: 'TX-1B', kva: '2,500 kVA', gen: 'GEN-1B', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-1B', color: 'sky' },
+          { tx: 'TX-1C', kva: '2,000 kVA', gen: 'GEN-1C', genCap: '1,600 kW / 2,000 kVA', mdb: 'MDB-1C (Cooling/Mech)', color: 'amber' },
+          { tx: 'TX-CASHER', kva: '2,500 kVA', gen: 'GEN-CASHER', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-CASHER', color: 'purple' }
+        ],
+        upsGroups: [
+          { id: '1A', title: 'IT-UPS-O-1A', inBus: 'IT-UPS-I-1A (3200A)', units: ['IT-UPS-1A1 (1,200 kW)', 'IT-UPS-1A2 (1,200 kW)'], batt: 'IT-BATT-1A1/1A2 · 10 min @ 1,000 kW', extra: ['NDB-1A', 'TELCO-1A'], color: 'rose', pdus: ['PDU-1A1','PDU-1A2','PDU-1A3','PDU-1C1','PDU-1C2','PDU-1C3'] },
+          { id: '1B', title: 'IT-UPS-O-1B', inBus: 'IT-UPS-I-1B (3200A)', units: ['IT-UPS-1B1 (1,200 kW)', 'IT-UPS-1B2 (1,200 kW)'], batt: 'IT-BATT-1B1/1B2 · 10 min @ 1,000 kW', extra: ['NDB-1B', 'TELCO-1B'], color: 'sky', pdus: ['PDU-1B1','PDU-1B2','PDU-1B3','PDU-1D1','PDU-1D2','PDU-1D3'] }
+        ],
+        mechUps: ['M-UPS-1-1A (150 kW · 5 min)', 'M-UPS-1-1B (150 kW · 5 min)'],
+        cracDbs: 'CRAC-DB-1A1..1B3 (16 Data Hall CRACs + NW/TEL @ 13.2 kW)',
+        rows: [
+          { row: 'Row A', pair: 'A-B', busA: '1A1-1', busB: '1B1-1', rKey: 'R01' },
+          { row: 'Row B', pair: 'A-B', busA: '1A1-2', busB: '1B1-2', rKey: 'R02' },
+          { row: 'Row C', pair: 'A-B', busA: '1A2-1', busB: '1B2-1', rKey: 'R03' },
+          { row: 'Row D', pair: 'A-D', busA: '1A2-2', busB: '1D1-1', rKey: 'R04' },
+          { row: 'Row E', pair: 'A-D', busA: '1A3-1', busB: '1D1-2', rKey: 'R05' },
+          { row: 'Row F', pair: 'A-D', busA: '1A3-2', busB: '1D2-1', rKey: 'R06' },
+          { row: 'Row G', pair: 'B-C', busA: '1B2-2', busB: '1C1-1', rKey: 'R07' },
+          { row: 'Row H', pair: 'B-C', busA: '1B3-1', busB: '1C1-2', rKey: 'R08' },
+          { row: 'Row I', pair: 'B-C', busA: '1B3-2', busB: '1C2-1', rKey: 'R09' },
+          { row: 'Row J', pair: 'C-D', busA: '1C2-2', busB: '1D2-2', rKey: 'R10' },
+          { row: 'Row K', pair: 'C-D', busA: '1C3-1', busB: '1D3-1', rKey: 'R11' },
+          { row: 'Row L', pair: 'C-D', busA: '1C3-2', busB: '1D3-2', rKey: 'R12' }
+        ],
+        areaKey: 'dc_z1'
+      },
+      2: {
+        dayLabel: 'DAY 2 (DC Hall Zone 2)',
+        drawingNo: 'INET4-E-401-2 R1',
+        mvName: 'MV-2 (22kV Switchgear)',
+        txGen: [
+          { tx: 'TX-2A', kva: '2,500 kVA', gen: 'GEN-2A', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-2A', color: 'rose' },
+          { tx: 'TX-2B', kva: '2,500 kVA', gen: 'GEN-2B', genCap: '2,000 kW / 2,500 kVA', mdb: 'MDB-2B', color: 'sky' },
+          { tx: 'TX-2C', kva: '2,000 kVA', gen: 'GEN-2C', genCap: '1,600 kW / 2,000 kVA', mdb: 'MDB-2C (Cooling/Mech)', color: 'amber' },
+          { tx: 'TX-OFFICE', kva: '400 kVA', gen: 'GEN-OFFICE', genCap: '400 kVA Standby', mdb: 'MDB-OFFICE', color: 'emerald' }
+        ],
+        upsGroups: [
+          { id: '2A', title: 'IT-UPS-O-2A', inBus: 'IT-UPS-I-2A (3200A)', units: ['IT-UPS-2A1 (1,200 kW)', 'IT-UPS-2A2 (1,200 kW)'], batt: 'IT-BATT-2A1/2A2 · 10 min @ 1,000 kW', extra: ['NDB-2A', 'TELCO-2A'], color: 'rose', pdus: ['PDU-2A1','PDU-2A2','PDU-2A3','PDU-2C1','PDU-2C2','PDU-2C3'] },
+          { id: '2B', title: 'IT-UPS-O-2B', inBus: 'IT-UPS-I-2B (3200A)', units: ['IT-UPS-2B1 (1,200 kW)', 'IT-UPS-2B2 (1,200 kW)'], batt: 'IT-BATT-2B1/2B2 · 10 min @ 1,000 kW', extra: ['NDB-2B', 'TELCO-2B'], color: 'sky', pdus: ['PDU-2B1','PDU-2B2','PDU-2B3','PDU-2D1','PDU-2D2','PDU-2D3'] }
+        ],
+        mechUps: ['M-UPS-2-1A (150 kW · 5 min)', 'M-UPS-2-1B (150 kW · 5 min)'],
+        cracDbs: 'CRAC-DB-2A1..2B3 (16 Data Hall CRACs + NW/TEL @ 13.2 kW)',
+        rows: [
+          { row: 'Row A', pair: 'A-B', busA: '2A1-1', busB: '2B1-1', rKey: 'R01' },
+          { row: 'Row B', pair: 'A-B', busA: '2A1-2', busB: '2B1-2', rKey: 'R02' },
+          { row: 'Row C', pair: 'A-B', busA: '2A2-1', busB: '2B2-1', rKey: 'R03' },
+          { row: 'Row D', pair: 'A-D', busA: '2A2-2', busB: '2D1-1', rKey: 'R04' },
+          { row: 'Row E', pair: 'A-D', busA: '2A3-1', busB: '2D1-2', rKey: 'R05' },
+          { row: 'Row F', pair: 'A-D', busA: '2A3-2', busB: '2D2-1', rKey: 'R06' },
+          { row: 'Row G', pair: 'B-C', busA: '2B2-2', busB: '2C1-1', rKey: 'R07' },
+          { row: 'Row H', pair: 'B-C', busA: '2B3-1', busB: '2C1-2', rKey: 'R08' },
+          { row: 'Row I', pair: 'B-C', busA: '2B3-2', busB: '2C2-1', rKey: 'R09' },
+          { row: 'Row J', pair: 'C-D', busA: '2C2-2', busB: '2D2-2', rKey: 'R10' },
+          { row: 'Row K', pair: 'C-D', busA: '2C3-1', busB: '2D3-1', rKey: 'R11' },
+          { row: 'Row L', pair: 'C-D', busA: '2C3-2', busB: '2D3-2', rKey: 'R12' }
+        ],
+        areaKey: 'dc_z2'
+      }
+    };
+
+    function renderSldDashboard(day = activeSldDay) {
+      activeSldDay = day === 2 ? 2 : 1;
+      const d = SLD_DATA[activeSldDay];
+      const kpiEl = document.getElementById('sldKpiStrip');
+      const diagEl = document.getElementById('sldDiagramContainer');
+      if (!kpiEl || !diagEl) return;
+
+      // Update Day Tab button styles
+      document.querySelectorAll('#sldDayTabs .sld-day-tab').forEach(btn => {
+        const isActive = Number(btn.dataset.sldDay) === activeSldDay;
+        btn.className = `sld-day-tab px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+          isActive ? 'bg-sky-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'
+        }`;
+      });
+
+      // Live rack count for this zone
+      const zoneRacks = (state.racks || []).filter(r => r.areaKey === d.areaKey);
+      const usageMap = typeof getRackUsageMap === 'function' ? getRackUsageMap() : {};
+      const activeZoneRacks = zoneRacks.filter(r => {
+        const inf = usageMap[r.id];
+        return inf && inf.uSet && inf.uSet.size > 0;
+      }).length;
+
+      kpiEl.innerHTML = `
+        <div class="dp-card p-4 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">กำลังไฟ IT UPS (${activeSldDay === 1 ? 'DAY 1' : 'DAY 2'})</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-sky-400 mt-0.5">4.8 MW</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">4 × 1,200 kW · แบต 10 นาที</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0"><i data-lucide="battery-charging" class="w-5 h-5"></i></div>
+        </div>
+        <div class="dp-card p-4 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">ตู้ Rack ใช้งาน (Zone ${activeSldDay})</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-emerald-400 mt-0.5">${activeZoneRacks} / ${zoneRacks.length}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">12 Rows (A–L) × 21 ตู้/แถว</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="server" class="w-5 h-5"></i></div>
+        </div>
+        <div class="dp-card p-4 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">PDU (Isolation TX)</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-amber-400 mt-0.5">12 ตู้</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Normal 168 kW · Max 336 kW</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+        </div>
+        <div class="dp-card p-4 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">ระบบสลับแหล่งจ่ายไฟ</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-code text-rose-400 mt-0.5">2N + MTS</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Sync Relay 25 · 400A Busduct</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+        </div>`;
+
+      const tone = (c) => ({
+        rose: 'border-rose-500/45 bg-rose-950/25 text-rose-300',
+        sky: 'border-sky-500/45 bg-sky-950/25 text-sky-300',
+        amber: 'border-amber-500/45 bg-amber-950/25 text-amber-300',
+        purple: 'border-purple-500/45 bg-purple-950/25 text-purple-300',
+        emerald: 'border-emerald-500/45 bg-emerald-950/25 text-emerald-300'
+      }[c] || 'border-slate-700 bg-slate-900/60 text-slate-200');
+
+      const pairBadge = (p) => ({
+        'A-B': 'bg-sky-500/20 text-sky-300 border-sky-400/35',
+        'A-D': 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35',
+        'B-C': 'bg-purple-500/20 text-purple-300 border-purple-400/35',
+        'C-D': 'bg-amber-500/20 text-amber-300 border-amber-400/35'
+      }[p] || 'bg-slate-800 text-slate-300 border-slate-700');
+
+      const txHtml = d.txGen.map(x => `
+        <div class="rounded-xl border ${tone(x.color)} p-3 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold font-mono-code text-white">${escapeHTML(x.tx)}</span>
+            <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950/60 border border-slate-700/60">${escapeHTML(x.kva)}</span>
+          </div>
+          <div class="text-[10px] text-slate-300 font-mono-code">⇄ ${escapeHTML(x.gen)} (${escapeHTML(x.genCap)})</div>
+          <div class="text-[10px] text-slate-400 pt-1 border-t border-white/10 font-semibold">→ ${escapeHTML(x.mdb)}</div>
+        </div>`).join('');
+
+      const upsHtml = d.upsGroups.map(u => {
+        const pduPills = u.pdus.map(code => {
+          const isPrimary = code.includes('A') || code.includes('B');
+          return `<div class="px-2 py-1.5 rounded-lg text-center border text-[10px] font-mono-code font-bold ${isPrimary ? 'bg-slate-900/90 border-sky-500/40 text-sky-200' : 'bg-slate-900/90 border-purple-500/40 text-purple-200'}">
+            <div>${escapeHTML(code)}</div>
+            <div class="text-[9px] font-normal text-slate-400">MTS · R25</div>
+          </div>`;
+        }).join('');
+        return `<div class="rounded-xl border ${tone(u.color)} p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold font-mono-code text-white">${escapeHTML(u.inBus)} → ${escapeHTML(u.title)}</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">${escapeHTML(u.units.join(' + '))}</div>
+            </div>
+            <button type="button" data-upsi-open="${escapeHTML(u.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-white cursor-pointer transition">เปิด Dashboard →</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-mono-code">${escapeHTML(u.batt)}</span>
+            ${u.extra.map(ex => `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono-code">${escapeHTML(ex)}</span>`).join('')}
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1">${pduPills}</div>
+        </div>`;
+      }).join('');
+
+      const rowsHtml = d.rows.map(rw => {
+        const rCount = zoneRacks.filter(r => r.rowKey === rw.rKey && usageMap[r.id] && usageMap[r.id].uSet && usageMap[r.id].uSet.size > 0).length;
+        return `<div class="rounded-lg bg-[#0d192c]/90 border border-slate-800 p-2 text-center hover:border-sky-500/40 transition">
+          <div class="text-[11px] font-bold text-slate-100">${escapeHTML(rw.row)}</div>
+          <div class="inline-block mt-1 px-1.5 py-0.5 rounded border text-[9px] font-bold ${pairBadge(rw.pair)}">${escapeHTML(rw.pair)}</div>
+          <div class="text-[9px] font-mono-code text-slate-400 mt-1">${escapeHTML(rw.busA)} / ${escapeHTML(rw.busB)}</div>
+          <div class="text-[9px] text-emerald-300 font-mono-code mt-0.5">${rCount}/21 ตู้</div>
+        </div>`;
+      }).join('');
+
+      diagEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <div class="text-xs font-bold text-slate-100 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>${escapeHTML(d.dayLabel)} — ผังเส้นทางการจ่ายไฟ (Power Flow)</span>
+          </div>
+          <span class="text-[10px] font-mono-code text-slate-400">Drawing: ${escapeHTML(d.drawingNo)}</span>
+        </div>
+
+        <!-- Tier 1: MV & TX/GEN -->
+        <div class="space-y-2 min-w-[680px]">
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-mono-code">TIER 1 · 22kV MV</span>
+            <span>${escapeHTML(d.mvName)} → RMU → Transformer / Generator (400V, 3Ø, 4W)</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">${txHtml}</div>
+
+          <div class="flex justify-center py-0.5 text-sky-400/70 text-xs font-mono-code">▼ ALUMINIUM BUSDUCT 4000A / 3200A (ATS 3600AT / 2800AT) ▼</div>
+
+          <!-- Tier 2 & 3: IT UPS + PDU Matrix -->
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono-code">TIER 2–3 · IT UPS &amp; PDU</span>
+            <span>Modular UPS (2N) + Battery 10 min → Isolation TX PDU (Normal 168 kW / Max 336 kW · MTS + Relay 25)</span>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">${upsHtml}</div>
+
+          <!-- Cooling UPS Strip -->
+          <div class="rounded-xl bg-amber-950/20 border border-amber-500/30 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="font-semibold text-amber-300 flex items-center gap-1.5"><i data-lucide="wind" class="w-3.5 h-3.5"></i><span>Cooling / Mechanical UPS:</span> <span class="font-mono-code text-amber-100">${escapeHTML(d.mechUps.join('  |  '))}</span></div>
+            <div class="text-[10px] text-slate-400 font-mono-code">${escapeHTML(d.cracDbs)}</div>
+          </div>
+
+          <div class="flex justify-center py-0.5 text-emerald-400/70 text-xs font-mono-code">▼ 400A 3Ø BUS DUCT (IT-BUSWAY-DC-1 · Plug-in CB 1Ø 32A) ▼</div>
+
+          <!-- Tier 4: Row A-L Pairing -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-purple-300 font-mono-code">TIER 4 · ROW A–L</span>
+              <span>การจับคู่ Busduct Dual-Feed (252 ตู้ / 12 Rows)</span>
+            </div>
+            <div class="flex items-center gap-2 normal-case font-normal">
+              <span class="px-1.5 py-0.5 rounded border ${pairBadge('A-B')} text-[9px]">A-B</span>
+              <span class="px-1.5 py-0.5 rounded border ${pairBadge('A-D')} text-[9px]">A-D</span>
+              <span class="px-1.5 py-0.5 rounded border ${pairBadge('B-C')} text-[9px]">B-C</span>
+              <span class="px-1.5 py-0.5 rounded border ${pairBadge('C-D')} text-[9px]">C-D</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">${rowsHtml}</div>
+        </div>`;
+    }
+
+    document.getElementById('sldDayTabs')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-sld-day]');
+      if (!btn) return;
+      renderSldDashboard(Number(btn.dataset.sldDay));
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('sldDiagramContainer')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-upsi-open]');
+      if (!btn) return;
+      currentUpsiId = btn.dataset.upsiOpen;
+      navigateTo('upsDetail', currentPhase);
+    });
+
     function renderUpsiPage() {
+      renderSldDashboard(activeSldDay);
       const grid = document.getElementById('upsiGrid');
       if (!grid) return;
       grid.innerHTML = UPSI_CATALOG.map(u => {
