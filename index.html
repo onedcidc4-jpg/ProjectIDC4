@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-19T20:19:31.044Z -->
+<!-- Built by npm run build at 2026-12-20T12:35:51.162Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -3572,7 +3572,12 @@
         return;
       }
 
-      const csvLines = [headers.join(','), ...dataRows.map(vals => vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))];
+      const csvSafeCell = (v) => {
+        let s = String(v ?? '');
+        if (s !== '-' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const csvLines = [headers.join(','), ...dataRows.map(vals => vals.map(csvSafeCell).join(','))];
       const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

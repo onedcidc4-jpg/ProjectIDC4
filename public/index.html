@@ -3571,7 +3571,12 @@
         return;
       }
 
-      const csvLines = [headers.join(','), ...dataRows.map(vals => vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))];
+      const csvSafeCell = (v) => {
+        let s = String(v ?? '');
+        if (s !== '-' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const csvLines = [headers.join(','), ...dataRows.map(vals => vals.map(csvSafeCell).join(','))];
       const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
