@@ -5428,7 +5428,7 @@
 
     const SESSION_KEY = 'idc4_session_v1';
     const NAV_KEY = 'idc4_nav_v1';
-    const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 60 นาที
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 นาที
 
     function saveSession(username) {
       try {
@@ -5504,7 +5504,7 @@
       }
       navigateTo('login', null, false);
       if (expired) {
-        showToast('หมดเวลาการใช้งานอัตโนมัติ (ไม่มีการใช้งานเกิน 60 นาที) กรุณาเข้าสู่ระบบใหม่', 'error');
+        showToast('หมดเวลาการใช้งานอัตโนมัติ (ไม่มีการใช้งานเกิน 15 นาที) กรุณาเข้าสู่ระบบใหม่', 'error');
       }
     }
 
@@ -8514,7 +8514,7 @@
     });
     syncWithServer();
 
-    // Idle activity tracker + 60-minute auto-logout
+    // Idle activity tracker + 15-minute auto-logout
     ['mousemove', 'keydown', 'pointerdown', 'scroll', 'touchstart'].forEach(evt => {
       window.addEventListener(evt, touchSessionActivity, { passive: true });
     });

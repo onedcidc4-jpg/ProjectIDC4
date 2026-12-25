@@ -12,7 +12,7 @@
  * 5. คัดลอก Web App URL (.../exec) ไปใส่ใน index.html (ตัวแปร GAS_WEBAPP_URL) หรือกรอกที่หน้า Login
  */
 
-const IDLE_TTL_SEC = 3600; // 60 นาที
+const IDLE_TTL_SEC = 900; // 15 นาที
 
 function doGet(e) {
   return jsonOut({ ok: true, status: 200, data: { service: 'IDC4 Fackrack GAS Backend', status: 'running' } });
