@@ -478,6 +478,77 @@ function checkOverlapGAS(rackId, uStart, uHeight, face, ignoreId) {
   return null;
 }
 
+function normalizeSerialGAS(sn) {
+  const s = String(sn || '').trim().toLowerCase();
+  if (!s || s === '-' || s === 'n/a' || s === 'na' || s === 'none') return '';
+  return s;
+}
+
+function checkDuplicateSerialGAS(rawSerial, storageSlots, ignoreId) {
+  let slotsArr = [];
+  if (Array.isArray(storageSlots)) {
+    slotsArr = storageSlots;
+  } else if (typeof storageSlots === 'string' && storageSlots.trim()) {
+    try { const parsed = JSON.parse(storageSlots); if (Array.isArray(parsed)) slotsArr = parsed; } catch (e) {}
+  }
+
+  // Collect all candidate serials from this payload (main + slots)
+  const candidates = [];
+  const mainNorm = normalizeSerialGAS(rawSerial);
+  if (mainNorm) candidates.push({ raw: String(rawSerial).trim(), norm: mainNorm, slot: null });
+
+  const seenInSlots = {};
+  for (let i = 0; i < slotsArr.length; i++) {
+    const sl = slotsArr[i];
+    if (!sl) continue;
+    const snNorm = normalizeSerialGAS(sl.serial);
+    if (!snNorm) continue;
+    const slNum = sl.slot || (i + 1);
+    if (seenInSlots[snNorm]) {
+      return `ไม่สามารถบันทึกได้: Serial Number "${String(sl.serial).trim()}" ซ้ำกันภายใน Slot ${seenInSlots[snNorm]} และ Slot ${slNum}`;
+    }
+    seenInSlots[snNorm] = slNum;
+    if (!candidates.some(c => c.norm === snNorm)) {
+      candidates.push({ raw: String(sl.serial).trim(), norm: snNorm, slot: slNum });
+    }
+  }
+  if (!candidates.length) return null;
+
+  const devs = readObjects('Devices');
+  for (let i = 0; i < devs.length; i++) {
+    const d = devs[i];
+    if (ignoreId && String(d.id) === String(ignoreId)) continue;
+    const uStart = Number(d.uStart) || 1;
+    const uEnd = uStart + Math.max(1, Number(d.uHeight) || 1) - 1;
+    const uText = uEnd > uStart ? `U${uStart}–U${uEnd}` : `U${uStart}`;
+    const faceText = String(d.face || '').toLowerCase() === 'rear' ? 'Rear' : 'Front';
+    const devMainNorm = normalizeSerialGAS(d.serialNumber);
+
+    let devSlots = [];
+    if (d.storageSlots) {
+      try {
+        const parsed = typeof d.storageSlots === 'string' ? JSON.parse(d.storageSlots) : d.storageSlots;
+        if (Array.isArray(parsed)) devSlots = parsed;
+      } catch (e) {}
+    }
+
+    for (let c = 0; c < candidates.length; c++) {
+      const cand = candidates[c];
+      if (devMainNorm && devMainNorm === cand.norm) {
+        return `ไม่สามารถบันทึกได้: Serial Number "${cand.raw}" ซ้ำกับอุปกรณ์ที่มีอยู่แล้วที่ Rack ${d.rackId} ตำแหน่ง ${uText} (${faceText}) — ถ้าจะนำเข้า กรุณาลบ (นำออก) จากตำแหน่งเดิมก่อน`;
+      }
+      for (let s = 0; s < devSlots.length; s++) {
+        const sl = devSlots[s];
+        if (sl && normalizeSerialGAS(sl.serial) === cand.norm) {
+          const slNum = sl.slot || (s + 1);
+          return `ไม่สามารถบันทึกได้: Serial Number "${cand.raw}" ซ้ำกับอุปกรณ์ที่มีอยู่แล้วที่ Rack ${d.rackId} ตำแหน่ง ${uText} (${faceText} · Slot ${slNum}) — ถ้าจะนำเข้า กรุณาลบ (นำออก) จากตำแหน่งเดิมก่อน`;
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function insertLogGAS(action, dev, staffName, logDate, logTime) {
   const sh = getSS().getSheetByName('DeviceLogs');
   const id = nextId('DeviceLogs');
@@ -535,6 +606,8 @@ function handlePostDevice(body) {
   const face = body.face || 'front';
   const overlapErr = checkOverlapGAS(body.rackId, uS, uH, face, null);
   if (overlapErr) return { ok: false, status: 400, error: overlapErr };
+  const dupErr = checkDuplicateSerialGAS(body.serialNumber, body.storageSlots, null);
+  if (dupErr) return { ok: false, status: 409, error: dupErr };
 
   const sh = getSS().getSheetByName('Devices');
   const id = nextId('Devices');
@@ -587,6 +660,9 @@ function handlePutDevice(id, body) {
   const face = body.face || existing.face;
   const overlapErr = checkOverlapGAS(existing.rackId, uS, uH, face, id);
   if (overlapErr) return { ok: false, status: 400, error: overlapErr };
+  const slotsForDupCheck = body.storageSlots !== undefined ? body.storageSlots : existing.storageSlots;
+  const dupErr = checkDuplicateSerialGAS(body.serialNumber, slotsForDupCheck, id);
+  if (dupErr) return { ok: false, status: 409, error: dupErr };
 
   const pduCombined = body.pduInput || [body.pduA, body.pduB].filter(Boolean).join(', ') || '';
   const wt = parseFloat(body.serverWeight) || 0;

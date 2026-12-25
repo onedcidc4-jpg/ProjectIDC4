@@ -959,6 +959,10 @@
           <button type="button" data-dp-trigger="exportLogAllBtn" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 border-t border-slate-100 font-semibold cursor-pointer">ประวัติทั้งหมด (All)</button>
         </div>
       </div>
+      <button id="dpManualSyncBtn" type="button" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-emerald-300 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+        <i id="dpManualSyncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span id="dpLastSyncLabel">ซิงค์ข้อมูล</span>
+      </button>
       <button id="menuDesktopDeviceBadge" type="button" title="สลับโหมดหน้าจอ (Auto / มือถือ / แท็บเล็ต / คอมพิวเตอร์)" class="h-9 px-3 rounded-lg bg-[#162640] hover:bg-slate-700 border border-slate-700/70 text-sky-300 text-xs font-semibold transition cursor-pointer">
         <span id="menuDesktopDeviceLabel">💻 คอมพิวเตอร์</span>
       </button>
@@ -2208,8 +2212,42 @@
       syncWithServer().then(() => renderCustomerLists());
     }
 
-    async function syncWithServer() {
+    const AUTO_SYNC_INTERVAL_MS = 90000;
+    let lastServerSyncAt = 0;
+    let serverSyncInFlight = false;
+
+    function formatSyncClock(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function updateSyncStatusLabel(ts, syncing = false) {
+      const lbl = document.getElementById('dpLastSyncLabel');
+      const icon = document.getElementById('dpManualSyncIcon');
+      if (icon) icon.classList.toggle('animate-spin', syncing);
+      if (lbl) {
+        if (syncing) lbl.textContent = 'กำลังซิงค์...';
+        else if (ts) lbl.textContent = `ซิงค์ ${formatSyncClock(ts)}`;
+        else lbl.textContent = 'ซิงค์ข้อมูล';
+      }
+    }
+
+    function isAnyModalOpen() {
+      const modals = document.querySelectorAll('[id$="Modal"]');
+      for (const el of modals) {
+        if (!el.classList.contains('hidden')) return true;
+      }
+      return false;
+    }
+
+    async function syncWithServer(opts = {}) {
+      const { manual = false, silent = false } = opts;
       if (!isServerMode || !sessionStorage.getItem(TOKEN_KEY)) return false;
+      if (serverSyncInFlight) return false;
+      serverSyncInFlight = true;
+      updateSyncStatusLabel(lastServerSyncAt, true);
       try {
         const [racksData, devicesData, logsData, custData] = await Promise.all(
           ['/api/racks', '/api/devices', '/api/logs', '/api/customers'].map(u => apiRequest(u)));
@@ -2229,6 +2267,7 @@
           if (Array.isArray(devicesData)) state.devices = devicesData;
           if (Array.isArray(logsData)) state.logs = logsData;
           if (Array.isArray(custData)) state.customers = custData;
+          lastServerSyncAt = Date.now();
           saveState();
           if (currentPage === 'menu') renderMenuPage();
           else if (currentPage === 'hall') {
@@ -2238,14 +2277,26 @@
             renderAll();
             if (viewMode === '3d') rebuild3DRack();
           }
+          if (manual) showToast(`ซิงค์ข้อมูลล่าสุดเรียบร้อย (${formatSyncClock(lastServerSyncAt)})`);
           return true;
         }
       } catch (e) {
-        showToast(`โหลดข้อมูลจากเซิร์ฟเวอร์ไม่สำเร็จ: ${e.message}`, 'error');
+        if (!silent) showToast(`โหลดข้อมูลจากเซิร์ฟเวอร์ไม่สำเร็จ: ${e.message}`, 'error');
+      } finally {
+        serverSyncInFlight = false;
+        updateSyncStatusLabel(lastServerSyncAt, false);
       }
       return false;
     }
-    const DEFAULT_RACK_WEIGHT = 110;
+
+    function maybeAutoSync() {
+      if (!currentUser || !isServerMode) return;
+      if (document.visibilityState !== 'visible') return;
+      if (isAnyModalOpen()) return;
+      if (Date.now() - lastServerSyncAt < AUTO_SYNC_INTERVAL_MS) return;
+      syncWithServer({ silent: true });
+    }
+        const DEFAULT_RACK_WEIGHT = 110;
 
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -8478,6 +8529,14 @@
         }
       } catch (e) {}
     }, 30000);
+
+    document.getElementById('dpManualSyncBtn')?.addEventListener('click', () => {
+      syncWithServer({ manual: true });
+    });
+    setInterval(maybeAutoSync, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') maybeAutoSync();
+    });
 
     // Browser Back/Forward hash navigation
     window.addEventListener('hashchange', () => {
