@@ -2476,6 +2476,64 @@
       };
     }
 
+    function normalizeSerialForCompare(sn) {
+      const s = String(sn || '').trim().toLowerCase();
+      if (!s || s === '-' || s === 'n/a' || s === 'na' || s === 'none') return '';
+      return s;
+    }
+
+    function formatDeviceLocationLabel(dev) {
+      const uEnd = (dev.uStart || 1) + Math.max(1, dev.uHeight || 1) - 1;
+      const uText = uEnd > dev.uStart ? `U${dev.uStart}–U${uEnd}` : `U${dev.uStart}`;
+      const faceText = dev.face === 'rear' ? 'Rear' : 'Front';
+      return `Rack ${dev.rackId} ตำแหน่ง ${uText} (${faceText})`;
+    }
+
+    function findDuplicateSerial(rawSerial, excludeDeviceId = null) {
+      const target = normalizeSerialForCompare(rawSerial);
+      if (!target) return null;
+      const list = Array.isArray(state.devices) ? state.devices : [];
+      for (const d of list) {
+        if (excludeDeviceId && d.id === excludeDeviceId) continue;
+        if (normalizeSerialForCompare(d.serialNumber) === target) {
+          return { device: d, slot: null, serial: String(rawSerial).trim() };
+        }
+        if (Array.isArray(d.storageSlots)) {
+          for (const sl of d.storageSlots) {
+            if (normalizeSerialForCompare(sl && sl.serial) === target) {
+              return { device: d, slot: sl.slot || null, serial: String(rawSerial).trim() };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function getDuplicateSerialErrorMessage(dup) {
+      if (!dup || !dup.device) return '';
+      const loc = formatDeviceLocationLabel(dup.device);
+      const slotTxt = dup.slot ? ` · Slot ${dup.slot}` : '';
+      return `ไม่สามารถบันทึกได้: Serial Number "${dup.serial}" ซ้ำกับอุปกรณ์ที่มีอยู่แล้วที่ ${loc}${slotTxt} — ถ้าจะนำเข้า กรุณาลบ (นำออก) จากตำแหน่งเดิมก่อน`;
+    }
+
+    function checkStorageSlotsDuplicate(slots, excludeDeviceId = null) {
+      if (!Array.isArray(slots)) return '';
+      const seen = new Map();
+      for (const sl of slots) {
+        const norm = normalizeSerialForCompare(sl && sl.serial);
+        if (!norm) continue;
+        if (seen.has(norm)) {
+          return `ไม่สามารถบันทึกได้: Serial Number "${String(sl.serial).trim()}" ซ้ำกันภายใน Slot ${seen.get(norm)} และ Slot ${sl.slot}`;
+        }
+        seen.set(norm, sl.slot);
+        const dup = findDuplicateSerial(sl.serial, excludeDeviceId);
+        if (dup) {
+          return getDuplicateSerialErrorMessage(dup);
+        }
+      }
+      return '';
+    }
+
     function validatePduOutletRule(powerInput, pduA, pduB) {
       const a = parseInt(pduA, 10);
       const b = parseInt(pduB, 10);
@@ -3887,6 +3945,15 @@
       const isSlideShelf = deviceType === 'slide_shelf';
       const vendorModel = isSlideShelf ? 'Slide Shelf' : document.getElementById('inpVendor').value.trim();
       const serialNumber = isSlideShelf ? '' : document.getElementById('inpSerial').value.trim();
+      if (!isSlideShelf && serialNumber) {
+        const dupSn = findDuplicateSerial(serialNumber, null);
+        if (dupSn) {
+          errText.textContent = getDuplicateSerialErrorMessage(dupSn);
+          errBox.classList.remove('hidden');
+          document.getElementById('inpSerial')?.focus();
+          return;
+        }
+      }
       let powerInput = document.getElementById('inpPowerInput').value;
       let pduA = document.getElementById('inpPduA').value;
       let pduB = document.getElementById('inpPduB').value;
@@ -3986,6 +4053,14 @@
       }
 
       const computedSlots = deviceType === 'storage' ? collectStorageSlots('addSlot', vendorModel, serialNumber, serverWeight) : [];
+      if (deviceType === 'storage') {
+        const slotDupErr = checkStorageSlotsDuplicate(computedSlots, null);
+        if (slotDupErr) {
+          errText.textContent = slotDupErr;
+          errBox.classList.remove('hidden');
+          return;
+        }
+      }
       const finalWeight = deviceType === 'storage' ? sumStorageWeight(computedSlots) : serverWeight;
       const newDev = {
         id: 'd_' + Date.now(),
@@ -4088,8 +4163,17 @@
         dev.pduInput = '-';
         dev.powerInput = 'Single';
       } else {
-        dev.vendorModel = document.getElementById('editVendor').value.trim();
-        dev.serialNumber = document.getElementById('editSerial').value.trim();
+        const newVendorModel = document.getElementById('editVendor').value.trim();
+        const newSerialNumber = document.getElementById('editSerial').value.trim();
+        if (newSerialNumber) {
+          const dupEditSn = findDuplicateSerial(newSerialNumber, dev.id);
+          if (dupEditSn) {
+            errBox.textContent = getDuplicateSerialErrorMessage(dupEditSn);
+            errBox.classList.remove('hidden');
+            document.getElementById('editSerial')?.focus();
+            return;
+          }
+        }
         const newPowerInput = document.getElementById('editPowerInput').value;
         const newPduA = document.getElementById('editPduA').value;
         const newPduB = document.getElementById('editPduB').value;
@@ -4099,17 +4183,29 @@
           errBox.classList.remove('hidden');
           return;
         }
+        const rawWCheck = parseFloat(document.getElementById('editWeight').value) || 0;
+        if (dev.deviceType === 'storage') {
+          const nextSlots = collectStorageSlots('editSlot', newVendorModel, newSerialNumber, rawWCheck);
+          const editSlotDupErr = checkStorageSlotsDuplicate(nextSlots, dev.id);
+          if (editSlotDupErr) {
+            errBox.textContent = editSlotDupErr;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          dev.storageSlots = nextSlots;
+          dev.serverWeight = sumStorageWeight(nextSlots);
+        } else {
+          dev.serverWeight = rawWCheck;
+        }
+        dev.vendorModel = newVendorModel;
+        dev.serialNumber = newSerialNumber;
         dev.pduA = newPduA;
         dev.pduB = newPduB;
         dev.pduInput = `A:${newPduA}, B:${newPduB}`;
         dev.powerInput = newPowerInput;
       }
-      const rawW = parseFloat(document.getElementById('editWeight').value) || 0;
-      if (dev.deviceType === 'storage') {
-        dev.storageSlots = collectStorageSlots('editSlot', dev.vendorModel, dev.serialNumber, rawW);
-        dev.serverWeight = sumStorageWeight(dev.storageSlots);
-      } else {
-        dev.serverWeight = rawW;
+      if (dev.deviceType === 'slide_shelf') {
+        dev.serverWeight = parseFloat(document.getElementById('editWeight').value) || 0;
       }
       dev.uStart = uStart;
       dev.uHeight = uHeight;
