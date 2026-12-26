@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by npm run build at 2026-12-25T02:41:57.056Z -->
+<!-- Built by npm run build at 2026-12-26T04:08:20.163Z -->
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -986,29 +986,29 @@
           <!-- Row 2: Zone Utilization Line Chart & Status Grouped Bar Chart -->
           <div class="grid grid-cols-12 gap-4">
             <div class="dp-card col-span-6 p-5 flex flex-col">
-              <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center justify-between mb-2">
                 <h3 class="text-sm font-bold text-slate-100">อัตราใช้งานรายโซน (Zone Utilization %)</h3>
-                <span class="text-[11px] font-medium text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-0.5 rounded-full">Phase 1</span>
+                <span id="dpZonePieBadge" class="text-[11px] font-medium text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-0.5 rounded-full">Phase 1</span>
               </div>
-              <div id="menuDesktopZoneLineChart" class="flex-1 min-h-[190px] flex items-center justify-center"></div>
+              <div id="menuDesktopZoneLineChart" class="flex-1 min-h-[215px] flex flex-col items-center justify-center"></div>
             </div>
 
             <div class="dp-card col-span-6 p-5 flex flex-col">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-bold text-slate-100">สถานะตู้ Rack แยกตามโซน</h3>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-bold text-slate-100">สถานะตู้ Rack ทั้งหมด</h3>
                 <div class="flex items-center gap-3 text-[11px] text-slate-300">
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>ใช้งาน</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violet-400"></span>ว่าง</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>ไม่ใช้งาน</span>
                 </div>
               </div>
-              <div id="menuDesktopZoneBarChart" class="flex-1 min-h-[190px] flex items-center justify-center"></div>
+              <div id="menuDesktopZoneBarChart" class="flex-1 min-h-[215px] flex flex-col items-center justify-center"></div>
             </div>
           </div>
 
-          <!-- Row 3: Section Overview (Rack Grid) & Summary Overview -->
+          <!-- Row 3: Section Overview (Full Width Rack Grid) -->
           <div class="grid grid-cols-12 gap-4">
-            <div class="dp-card col-span-8 p-5">
+            <div class="dp-card col-span-12 p-5">
               <div class="flex items-center justify-between mb-3">
                 <div>
                   <h3 class="text-sm font-bold text-slate-100">Section Overview (544 Racks)</h3>
@@ -1019,20 +1019,10 @@
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-400"></span>ใช้งาน</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-rose-500"></span>เต็ม</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-amber-400"></span>ไม่ใช้งาน</span>
+                  <button type="button" data-menu-nav="hall" data-menu-phase="1" class="ml-2 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer">เปิดผัง</button>
                 </div>
               </div>
               <div id="menuDesktopSectionGrid" class="space-y-3 overflow-x-auto pb-1"></div>
-            </div>
-
-            <div class="dp-card col-span-4 p-5 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <h3 class="text-sm font-bold text-slate-100">Rack Overview</h3>
-                  <button type="button" data-menu-nav="hall" data-menu-phase="1" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer">เปิดผัง</button>
-                </div>
-                <div id="menuDesktopOverviewStats" class="grid grid-cols-2 gap-3 text-xs"></div>
-              </div>
-              <div id="menuDesktopSparkline" class="mt-4 pt-2"></div>
             </div>
           </div>
 
@@ -5223,27 +5213,151 @@
       renderMenuDesktopDashboard(usageMap);
     }
 
+    function build3DPieChartSVG(slices, opts = {}) {
+      const w = opts.width || 460;
+      const h = opts.height || 205;
+      const cx = w / 2;
+      const cy = opts.cy || 92;
+      const rx = opts.rx || 128;
+      const ry = opts.ry || 66;
+      const depth = opts.depth || 22;
+      const explode = opts.explode !== undefined ? opts.explode : 8;
+
+      const total = slices.reduce((s, x) => s + Math.max(0, x.value || 0), 0);
+      if (total <= 0) {
+        return `<div class="text-xs text-slate-400 py-10">ไม่มีข้อมูลสำหรับแสดงกราฟ</div>`;
+      }
+
+      const shadeHex = (hex, factor) => {
+        const clean = hex.replace('#', '');
+        const r = Math.min(255, Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+        return `rgb(${r},${g},${b})`;
+      };
+
+      // Build slice angles starting from -90 deg (top)
+      let angle = -Math.PI / 2;
+      const activeSlices = [];
+      slices.forEach(sl => {
+        const v = Math.max(0, sl.value || 0);
+        if (v <= 0) return;
+        const sweep = (v / total) * Math.PI * 2;
+        const start = angle;
+        const end = angle + sweep;
+        const mid = (start + end) / 2;
+        const isFull = sweep >= Math.PI * 2 - 0.0001;
+        const ex = isFull ? 0 : Math.cos(mid) * explode;
+        const ey = isFull ? 0 : Math.sin(mid) * explode * (ry / rx);
+        activeSlices.push({
+          ...sl,
+          value: v,
+          pct: (v / total) * 100,
+          start, end, mid, ex, ey, isFull,
+          sideColor: shadeHex(sl.color, 0.72),
+          cutColor: shadeHex(sl.color, 0.80)
+        });
+        angle = end;
+      });
+
+      const ptOn = (cx0, cy0, a) => [cx0 + rx * Math.cos(a), cy0 + ry * Math.sin(a)];
+
+      // Draw back-to-front by sin(mid) so front 3D walls cleanly overlap back slices
+      const ordered = [...activeSlices].sort((a, b) => Math.sin(a.mid) - Math.sin(b.mid));
+
+      let wallsSvg = '';
+      let topsSvg = '';
+      let labelsSvg = '';
+
+      ordered.forEach(s => {
+        const scx = cx + s.ex;
+        const scy = cy + s.ey;
+        const tip = `${escapeHTML(s.label)}: ${s.value} ตู้ (${s.pct.toFixed(1)}%)`;
+
+        if (s.isFull) {
+          wallsSvg += `<path d="M ${scx - rx} ${scy} A ${rx} ${ry} 0 0 0 ${scx + rx} ${scy} L ${scx + rx} ${scy + depth} A ${rx} ${ry} 0 0 1 ${scx - rx} ${scy + depth} Z" fill="${s.sideColor}"><title>${tip}</title></path>`;
+          topsSvg += `<ellipse cx="${scx.toFixed(1)}" cy="${scy.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${s.color}" stroke="rgba(15,28,49,0.35)" stroke-width="1"><title>${tip}</title></ellipse>`;
+        } else {
+          const [x1, y1] = ptOn(scx, scy, s.start);
+          const [x2, y2] = ptOn(scx, scy, s.end);
+          const largeArc = (s.end - s.start) > Math.PI ? 1 : 0;
+
+          // Side cut faces (visible vertical cross-sections)
+          wallsSvg += `<path d="M ${scx.toFixed(1)} ${scy.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x1.toFixed(1)} ${(y1 + depth).toFixed(1)} L ${scx.toFixed(1)} ${(scy + depth).toFixed(1)} Z" fill="${s.cutColor}"><title>${tip}</title></path>`;
+          wallsSvg += `<path d="M ${scx.toFixed(1)} ${scy.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x2.toFixed(1)} ${(y2 + depth).toFixed(1)} L ${scx.toFixed(1)} ${(scy + depth).toFixed(1)} Z" fill="${s.cutColor}"><title>${tip}</title></path>`;
+
+          // Outer curved wall for angles in front half [0, PI]
+          const segStart = s.start;
+          const segEnd = s.end;
+          const steps = Math.max(10, Math.ceil((segEnd - segStart) / 0.14));
+          for (let i = 0; i < steps; i++) {
+            const a0 = segStart + ((segEnd - segStart) * i) / steps;
+            const a1 = segStart + ((segEnd - segStart) * (i + 1)) / steps;
+            const am = (a0 + a1) / 2;
+            if (Math.sin(am) >= -0.05) {
+              const [px0, py0] = ptOn(scx, scy, a0);
+              const [px1, py1] = ptOn(scx, scy, a1);
+              wallsSvg += `<path d="M ${px0.toFixed(1)} ${py0.toFixed(1)} L ${px1.toFixed(1)} ${py1.toFixed(1)} L ${px1.toFixed(1)} ${(py1 + depth).toFixed(1)} L ${px0.toFixed(1)} ${(py0 + depth).toFixed(1)} Z" fill="${s.sideColor}"><title>${tip}</title></path>`;
+            }
+          }
+
+          // Top face
+          topsSvg += `<path d="M ${scx.toFixed(1)} ${scy.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rx} ${ry} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${s.color}" stroke="rgba(15,28,49,0.28)" stroke-width="0.9"><title>${tip}</title></path>`;
+        }
+
+        // Outside percentage label (for slices >= 2%)
+        if (s.pct >= 2) {
+          const isFront = Math.sin(s.mid) > 0.25;
+          const labelRx = rx + 26;
+          const labelRy = ry + (isFront ? depth + 16 : 16);
+          const lx = scx + labelRx * Math.cos(s.mid);
+          const ly = scy + labelRy * Math.sin(s.mid) + (isFront ? 6 : 2);
+          const pctText = s.pct >= 10 ? `${Math.round(s.pct)}%` : `${s.pct.toFixed(1)}%`;
+          labelsSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#e2e8f0" font-size="13" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${pctText}</text>`;
+        }
+      });
+
+      const legendHtml = slices.map(sl => {
+        const v = Math.max(0, sl.value || 0);
+        const pct = total > 0 ? ((v / total) * 100) : 0;
+        const pctLabel = pct === 0 ? '0%' : (pct >= 10 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`);
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-[3px] shrink-0" style="background:${sl.color};"></span>
+          <span>${escapeHTML(sl.label)}</span>
+          <strong class="font-mono-code text-white">${pctLabel}</strong>
+          <span class="text-slate-500">(${v})</span>
+        </span>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[460px] h-[185px] overflow-visible">
+          ${wallsSvg}
+          ${topsSvg}
+          ${labelsSvg}
+        </svg>
+        <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 mt-1 pt-1">${legendHtml}</div>`;
+    }
+
     function renderMenuDesktopDashboard(usageMap) {
       const kpiEl = document.getElementById('menuDesktopKpiGrid');
       const lineEl = document.getElementById('menuDesktopZoneLineChart');
       const barEl = document.getElementById('menuDesktopZoneBarChart');
       const secEl = document.getElementById('menuDesktopSectionGrid');
-      const ovEl = document.getElementById('menuDesktopOverviewStats');
-      const spEl = document.getElementById('menuDesktopSparkline');
-      if (!kpiEl || !lineEl || !barEl || !secEl || !ovEl || !spEl) return;
+      const pieBadge = document.getElementById('dpZonePieBadge');
+      if (!kpiEl || !lineEl || !barEl || !secEl) return;
 
       const pRacks = getPhaseRacks(1);
       const pDevs = getPhaseDevices(1);
       const total = pRacks.length || 544;
-      let usedCount = 0, activeCount = 0, inactiveCount = 0, fullCount = 0, totalUsedU = 0;
+      let usedCount = 0, activeCount = 0, inactiveCount = 0;
 
       const zones = [
-        { key: 'dc_z1', label: 'Zone 1' },
-        { key: 'dc_z2', label: 'Zone 2' },
-        { key: 'net1', label: 'NETW-1' },
-        { key: 'net2', label: 'NETW-2' },
-        { key: 'tel1', label: 'TELCO-1' },
-        { key: 'tel2', label: 'TELCO-2' }
+        { key: 'dc_z1', label: 'Zone 1', color: '#a6d420' },
+        { key: 'dc_z2', label: 'Zone 2', color: '#2196f3' },
+        { key: 'net1',  label: 'NETW-1', color: '#ab27da' },
+        { key: 'net2',  label: 'NETW-2', color: '#e5cf26' },
+        { key: 'tel1',  label: 'TELCO-1', color: '#e85d2d' },
+        { key: 'tel2',  label: 'TELCO-2', color: '#14b8a6' }
       ];
       const zStats = zones.map(z => ({ ...z, total: 0, active: 0, empty: 0, inactive: 0, full: 0 }));
       const zMap = {};
@@ -5256,15 +5370,11 @@
         const st = getRackPowerStatus(info);
         const zs = zMap[r.areaKey];
         if (zs) zs.total++;
-        totalUsedU += usedU;
         if (devCnt === 0 || usedU === 0 || st === 'empty') {
           if (zs) zs.empty++;
         } else {
           usedCount++;
-          if (usedU >= 41) {
-            fullCount++;
-            if (zs) zs.full++;
-          }
+          if (usedU >= 41 && zs) zs.full++;
           if (st === 'power_off') {
             inactiveCount++;
             if (zs) zs.inactive++;
@@ -5276,7 +5386,6 @@
       });
 
       const freeCount = Math.max(0, total - usedCount);
-      const usedPct = ((usedCount / total) * 100).toFixed(1);
 
       // 4 KPI Cards (Deposito style)
       kpiEl.innerHTML = [
@@ -5296,67 +5405,25 @@
         </div>
       `).join('');
 
-      // Zone Utilization Line Chart (Inline SVG)
-      const lw = 520, lh = 195, lpL = 38, lpR = 36, lpT = 18, lpB = 34;
-      const plotW = lw - lpL - lpR, plotH = lh - lpT - lpB;
-      const pts = zStats.map((z, i) => {
-        const pct = z.total ? (((z.active + z.inactive) / z.total) * 100) : 0;
-        const x = lpL + (i / (zStats.length - 1)) * plotW;
-        const y = lpT + plotH - (pct / 100) * plotH;
-        return { x, y, pct, label: z.label };
-      });
-      let pathD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 1; i < pts.length; i++) {
-        const cx = ((pts[i - 1].x + pts[i].x) / 2).toFixed(1);
-        pathD += ` C ${cx} ${pts[i - 1].y.toFixed(1)}, ${cx} ${pts[i].y.toFixed(1)}, ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+      // Left 3D Exploded Pie Chart: Zone Utilization % (or capacity distribution when 0 racks used)
+      const hasAnyUsed = usedCount > 0;
+      if (pieBadge) {
+        pieBadge.textContent = hasAnyUsed ? `ใช้งานแล้ว ${usedCount} ตู้` : 'สัดส่วนความจุ (544 ตู้)';
       }
-      const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${(lpT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(lpT + plotH).toFixed(1)} Z`;
-      const gridLines = [0, 25, 50, 75, 100].map(v => {
-        const y = (lpT + plotH - (v / 100) * plotH).toFixed(1);
-        return `<line x1="${lpL}" y1="${y}" x2="${lw - lpR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
-                <text x="${lpL - 6}" y="${Number(y) + 3}" text-anchor="end" fill="#64748b" font-size="10">${v}%</text>`;
-      }).join('');
-      const xLabels = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${lh - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${p.label}</text>`).join('');
-      const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#38bdf8" stroke="#0f1c31" stroke-width="2"><title>${p.label}: ${p.pct.toFixed(1)}%</title></circle>`).join('');
-      lineEl.innerHTML = `
-        <svg viewBox="0 0 ${lw} ${lh}" class="w-full h-full">
-          <defs>
-            <linearGradient id="dpZoneGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          ${gridLines}
-          <path d="${areaD}" fill="url(#dpZoneGrad)" />
-          <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
-          ${dots}
-          ${xLabels}
-        </svg>`;
+      const zoneSlices = zStats.map(z => ({
+        label: z.label,
+        value: hasAnyUsed ? (z.active + z.inactive) : z.total,
+        color: z.color
+      }));
+      lineEl.innerHTML = build3DPieChartSVG(zoneSlices, { rx: 122, ry: 62, depth: 22, explode: 8 });
 
-      // Grouped Bar Chart (Active / Empty / Inactive per Zone)
-      const maxVal = Math.max(10, ...zStats.map(z => Math.max(z.active, z.empty, z.inactive)));
-      const bw = 520, bh = 195, bpL = 34, bpR = 12, bpT = 16, bpB = 34;
-      const bPlotW = bw - bpL - bpR, bPlotH = bh - bpT - bpB;
-      const groupW = bPlotW / zStats.length;
-      const barW = Math.min(16, (groupW - 18) / 3);
-      const bGrid = [0, 0.5, 1].map(f => {
-        const y = (bpT + bPlotH * (1 - f)).toFixed(1);
-        return `<line x1="${bpL}" y1="${y}" x2="${bw - bpR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
-                <text x="${bpL - 5}" y="${Number(y) + 3}" text-anchor="end" fill="#64748b" font-size="10">${Math.round(maxVal * f)}</text>`;
-      }).join('');
-      const bars = zStats.map((z, i) => {
-        const gx = bpL + i * groupW + (groupW - barW * 3 - 6) / 2;
-        const makeBar = (val, off, color, name) => {
-          const h = Math.max(val > 0 ? 4 : 1.5, (val / maxVal) * bPlotH);
-          const y = bpT + bPlotH - h;
-          return `<rect x="${(gx + off).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${color}"><title>${z.label} · ${name}: ${val} ตู้</title></rect>`;
-        };
-        return makeBar(z.active, 0, '#34d399', 'ใช้งาน')
-             + makeBar(z.empty, barW + 3, '#a78bfa', 'ว่าง')
-             + makeBar(z.inactive, (barW + 3) * 2, '#fbbf24', 'ไม่ใช้งาน')
-             + `<text x="${(bpL + i * groupW + groupW / 2).toFixed(1)}" y="${bh - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${z.label}</text>`;
-      }).join('');
-      barEl.innerHTML = `<svg viewBox="0 0 ${bw} ${bh}" class="w-full h-full">${bGrid}${bars}</svg>`;
+      // Right 3D Exploded Pie Chart: Overall Rack Status (Active / Empty / Inactive)
+      const statusSlices = [
+        { label: 'ใช้งาน', value: activeCount, color: '#34d399' },
+        { label: 'ว่าง', value: freeCount, color: '#a78bfa' },
+        { label: 'ไม่ใช้งาน', value: inactiveCount, color: '#fbbf24' }
+      ];
+      barEl.innerHTML = build3DPieChartSVG(statusSlices, { rx: 122, ry: 62, depth: 22, explode: 8 });
 
       // Section Overview (Clickable Mini Tiles grouped by zone)
       const tileColor = (st, usedU) => {
@@ -5379,7 +5446,7 @@
         </div>`;
       };
       secEl.innerHTML = `
-        <div class="flex flex-wrap items-start gap-5">
+        <div class="flex flex-wrap items-start gap-6">
           ${renderZoneTiles('dc_z1', 'DC Hall Zone 1', 21)}
           ${renderZoneTiles('dc_z2', 'DC Hall Zone 2', 21)}
           <div class="flex flex-col gap-2">
@@ -5391,37 +5458,6 @@
             ${renderZoneTiles('tel2', 'TELCO-2', 5)}
           </div>
         </div>`;
-
-      // Summary Overview + Rose Sparkline
-      ovEl.innerHTML = `
-        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
-          <div class="text-[11px] text-slate-400">อัตราใช้งาน</div>
-          <div class="text-lg font-extrabold font-mono-code text-sky-400">${usedPct}%</div>
-        </div>
-        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
-          <div class="text-[11px] text-slate-400">ตู้เต็ม (41U+)</div>
-          <div class="text-lg font-extrabold font-mono-code text-rose-400">${fullCount}</div>
-        </div>
-        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
-          <div class="text-[11px] text-slate-400">ไม่ใช้งาน</div>
-          <div class="text-lg font-extrabold font-mono-code text-amber-400">${inactiveCount}</div>
-        </div>
-        <div class="p-2.5 rounded-lg bg-[#162640]/80 border border-slate-800">
-          <div class="text-[11px] text-slate-400">U ที่ใช้รวม</div>
-          <div class="text-lg font-extrabold font-mono-code text-emerald-400">${totalUsedU}U</div>
-        </div>`;
-
-      spEl.innerHTML = `
-        <svg viewBox="0 0 260 66" class="w-full h-16">
-          <defs>
-            <linearGradient id="dpSparkGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.38" />
-              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          <path d="M 0 46 C 30 32, 55 58, 90 42 C 125 26, 150 56, 185 38 C 215 22, 238 40, 260 18 L 260 66 L 0 66 Z" fill="url(#dpSparkGrad)" />
-          <path d="M 0 46 C 30 32, 55 58, 90 42 C 125 26, 150 56, 185 38 C 215 22, 238 40, 260 18" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" />
-        </svg>`;
 
       renderDesktopCustomerGrid(pRacks, usageMap);
       if (window.lucide) lucide.createIcons();
