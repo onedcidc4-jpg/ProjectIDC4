@@ -5339,6 +5339,59 @@
         <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 mt-1 pt-1">${legendHtml}</div>`;
     }
 
+    function buildCandlestickChartSVG(items, opts = {}) {
+      const w = opts.width || 520;
+      const h = opts.height || 205;
+      const pL = 38, pR = 16, pT = 18, pB = 34;
+      const plotW = w - pL - pR;
+      const plotH = h - pT - pB;
+      const slotW = plotW / Math.max(1, items.length);
+      const bodyW = Math.min(26, Math.max(12, slotW * 0.42));
+
+      const yOf = (val) => {
+        const clamped = Math.max(0, Math.min(100, Number(val) || 0));
+        return pT + plotH - (clamped / 100) * plotH;
+      };
+
+      const gridLines = [0, 25, 50, 75, 100].map(v => {
+        const y = yOf(v).toFixed(1);
+        return `<line x1="${pL}" y1="${y}" x2="${w - pR}" y2="${y}" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="${v === 0 ? '' : '3 3'}" />
+                <text x="${pL - 6}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${v}%</text>`;
+      }).join('');
+
+      const candles = items.map((it, i) => {
+        const cx = pL + (i + 0.5) * slotW;
+        const yHigh = yOf(it.high);
+        const yLow = yOf(it.low);
+        const yOpen = yOf(it.open);
+        const yClose = yOf(it.close);
+        const isZero = it.high === 0 && it.low === 0 && it.open === 0 && it.close === 0;
+        const isUp = it.close >= it.open;
+        const color = isZero ? '#38bdf8' : (isUp ? '#34d399' : '#fb7185');
+        const fill = isZero ? '#38bdf8' : (isUp ? 'rgba(52,211,153,0.88)' : 'rgba(251,113,133,0.88)');
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(isZero ? 3 : 4, Math.abs(yClose - yOpen));
+        const tip = `${escapeHTML(it.label)} | ตู้ใช้งาน: ${it.usedRacks}/${it.total} (${it.open.toFixed(1)}%) | U รวม: ${it.close.toFixed(1)}% | สูงสุด: ${it.high.toFixed(1)}% | ต่ำสุด: ${it.low.toFixed(1)}%`;
+
+        const wickSvg = `<line x1="${cx.toFixed(1)}" y1="${yHigh.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLow.toFixed(1)}" stroke="${color}" stroke-width="2" stroke-linecap="round"><title>${tip}</title></line>`;
+        const capTop = !isZero ? `<line x1="${(cx - 5).toFixed(1)}" y1="${yHigh.toFixed(1)}" x2="${(cx + 5).toFixed(1)}" y2="${yHigh.toFixed(1)}" stroke="${color}" stroke-width="1.5" stroke-linecap="round" />` : '';
+        const capBot = !isZero ? `<line x1="${(cx - 5).toFixed(1)}" y1="${yLow.toFixed(1)}" x2="${(cx + 5).toFixed(1)}" y2="${yLow.toFixed(1)}" stroke="${color}" stroke-width="1.5" stroke-linecap="round" />` : '';
+        const rectSvg = `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${(isZero ? yOf(0) - 2 : bodyTop).toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bodyH.toFixed(1)}" rx="3" fill="${fill}" stroke="${color}" stroke-width="1.2"><title>${tip}</title></rect>`;
+        const pctLabel = it.close > 0 ? `<text x="${cx.toFixed(1)}" y="${Math.max(pT - 5, yHigh - 6).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${it.close.toFixed(1)}%</text>` : '';
+        const xLabel = `<text x="${cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="600">${escapeHTML(it.label)}</text>`;
+        return `<g>${wickSvg}${capTop}${capBot}${rectSvg}${pctLabel}${xLabel}</g>`;
+      }).join('');
+
+      const legendHtml = `
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-1 text-[10.5px] text-slate-300">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-400"></span>%U รวม ≥ %ตู้ใช้งาน</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] bg-rose-400"></span>%U รวม &lt; %ตู้ใช้งาน</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-[2px] bg-sky-400"></span>ไส้เทียน = สูงสุด–ต่ำสุดรายตู้</span>
+        </div>`;
+
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-[185px] overflow-visible">${gridLines}${candles}</svg>${legendHtml}`;
+    }
+
     function renderMenuDesktopDashboard(usageMap) {
       const kpiEl = document.getElementById('menuDesktopKpiGrid');
       const lineEl = document.getElementById('menuDesktopZoneLineChart');
@@ -5360,17 +5413,30 @@
         { key: 'tel1',  label: 'TELCO-1', color: '#e85d2d' },
         { key: 'tel2',  label: 'TELCO-2', color: '#14b8a6' }
       ];
-      const zStats = zones.map(z => ({ ...z, total: 0, active: 0, empty: 0, inactive: 0, full: 0 }));
+      const zStats = zones.map(z => ({
+        ...z, total: 0, active: 0, empty: 0, inactive: 0, full: 0,
+        usedU: 0, totalU: 0, minRackPct: null, maxRackPct: 0
+      }));
       const zMap = {};
       zStats.forEach(z => { zMap[z.key] = z; });
 
       pRacks.forEach(r => {
         const info = usageMap[r.id];
         const usedU = info && info.uSet ? info.uSet.size : 0;
+        const capU = r.totalU || 42;
+        const rackPct = (usedU / capU) * 100;
         const devCnt = info ? (info.count || 0) : 0;
         const st = getRackPowerStatus(info);
         const zs = zMap[r.areaKey];
-        if (zs) zs.total++;
+        if (zs) {
+          zs.total++;
+          zs.totalU += capU;
+          zs.usedU += usedU;
+          if (rackPct > zs.maxRackPct) zs.maxRackPct = rackPct;
+          if (devCnt > 0 && usedU > 0) {
+            zs.minRackPct = zs.minRackPct === null ? rackPct : Math.min(zs.minRackPct, rackPct);
+          }
+        }
         if (devCnt === 0 || usedU === 0 || st === 'empty') {
           if (zs) zs.empty++;
         } else {
@@ -5406,17 +5472,27 @@
         </div>
       `).join('');
 
-      // Left 3D Exploded Pie Chart: Zone Utilization % (or capacity distribution when 0 racks used)
-      const hasAnyUsed = usedCount > 0;
+      // Left Candlestick Chart: Zone Utilization % (Open: %Used Racks, Close: %U Capacity, High/Low: Max/Min Rack U%)
       if (pieBadge) {
-        pieBadge.textContent = hasAnyUsed ? `ใช้งานแล้ว ${usedCount} ตู้` : 'สัดส่วนความจุ (544 ตู้)';
+        pieBadge.textContent = usedCount > 0 ? `ใช้งานแล้ว ${usedCount} ตู้` : 'Phase 1 · 544 ตู้';
       }
-      const zoneSlices = zStats.map(z => ({
-        label: z.label,
-        value: hasAnyUsed ? (z.active + z.inactive) : z.total,
-        color: z.color
-      }));
-      lineEl.innerHTML = build3DPieChartSVG(zoneSlices, { rx: 122, ry: 62, depth: 22, explode: 8 });
+      const candleItems = zStats.map(z => {
+        const usedRacks = z.active + z.inactive;
+        const openPct = z.total > 0 ? (usedRacks / z.total) * 100 : 0;
+        const closePct = z.totalU > 0 ? (z.usedU / z.totalU) * 100 : 0;
+        const lowPct = z.minRackPct !== null ? z.minRackPct : 0;
+        const highPct = z.maxRackPct || 0;
+        return {
+          label: z.label,
+          total: z.total,
+          usedRacks,
+          open: openPct,
+          close: closePct,
+          high: Math.max(highPct, openPct, closePct),
+          low: usedRacks > 0 ? Math.min(lowPct, openPct, closePct) : 0
+        };
+      });
+      lineEl.innerHTML = buildCandlestickChartSVG(candleItems);
 
       // Right 3D Exploded Pie Chart: Overall Rack Status (Active / Empty / Inactive)
       const statusSlices = [
