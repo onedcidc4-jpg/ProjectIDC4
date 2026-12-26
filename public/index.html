@@ -387,7 +387,7 @@
     #menuDesktopView { display: none; }
     #menuMobileView { display: block; }
 
-    html.is-desktop.has-active-session:not(.hall-3d-fs) #dpGlobalSidebar {
+    html.is-desktop.has-active-session:not(.hall-3d-fs):not(.on-portal) #dpGlobalSidebar {
       display: flex;
       position: fixed;
       left: 0; top: 0; bottom: 0;
@@ -401,7 +401,7 @@
     html.is-desktop.has-active-session.dp-sidebar-hidden #dpGlobalSidebar {
       transform: translateX(-100%);
     }
-    html.is-desktop.has-active-session:not(.hall-3d-fs) #dpGlobalTopbar {
+    html.is-desktop.has-active-session:not(.hall-3d-fs):not(.on-portal) #dpGlobalTopbar {
       display: flex;
       position: fixed;
       top: 0; left: 244px; right: 0;
@@ -481,6 +481,31 @@
   </script>
   <style>
     html.has-active-session #loginPage { display: none !important; }
+    /* === Enterprise Portal Hub (#portalPage) === */
+    #portalPage {
+      background-image: linear-gradient(135deg, rgba(226, 238, 246, 0.80), rgba(203, 224, 239, 0.72)), var(--idc4-bg-img);
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+    }
+    .portal-shell {
+      background: rgba(244, 249, 252, 0.90);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 28px 65px -18px rgba(15, 39, 68, 0.28), 0 0 0 1px rgba(148, 163, 184, 0.24) inset;
+    }
+    .portal-card {
+      background: linear-gradient(180deg, rgba(248, 252, 255, 0.95) 0%, rgba(229, 239, 247, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      box-shadow: 0 10px 26px -12px rgba(15, 39, 68, 0.18), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(14, 116, 144, 0.55);
+      box-shadow: 0 18px 34px -14px rgba(15, 39, 68, 0.28), 0 1px 0 rgba(255, 255, 255, 1) inset;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
@@ -846,6 +871,10 @@
     </div>
 
     <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+      <button type="button" data-dp-nav="portal" class="dp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-teal-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <i data-lucide="home" class="w-4 h-4 text-teal-400 shrink-0"></i>
+        <span class="flex-1 text-left">หน้าหลัก Portal</span>
+      </button>
       <button type="button" data-dp-nav="menu" class="dp-nav-item dp-nav-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 transition cursor-pointer">
         <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-400 shrink-0"></i>
         <span class="flex-1 text-left">Dashboard</span>
@@ -975,6 +1004,138 @@
 
     </div>
   </header>
+
+  <!-- ================= PAGE 1.2: ENTERPRISE PORTAL HUB ================= -->
+  <section id="portalPage" class="hidden min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-8 text-slate-900">
+    <div class="portal-shell w-full max-w-[1220px] rounded-3xl overflow-hidden flex flex-col">
+      <!-- Portal Header -->
+      <div class="px-6 sm:px-9 py-4 border-b border-slate-300/60 bg-white/55 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="flex items-center justify-center shrink-0" aria-label="One DC Logo">
+            <svg width="78" height="30" viewBox="0 0 112 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 10H22V34H15V16.5H12V10Z" fill="#14a895"/>
+              <path d="M27 10H41C49 10 54 15 54 22C54 29 49 34 41 34H27V10ZM34 16V28H40.5C44.5 28 47 25.6 47 22C47 18.4 44.5 16 40.5 16H34Z" fill="#14a895"/>
+              <path d="M84 16.5C81 14 77.5 13 73.5 13C66 13 60.5 17 60.5 22C60.5 27 66 31 73.5 31C77.5 31 81 30 84 27.5L88.5 32C84.5 35.5 79.3 37.2 73 37.2C61.8 37.2 53.5 30.8 53.5 22C53.5 13.2 61.8 6.8 73 6.8C79.3 6.8 84.5 8.5 88.5 12L84 16.5Z" fill="#14a895"/>
+            </svg>
+          </div>
+          <div class="leading-tight border-l border-slate-300/80 pl-3.5">
+            <div class="text-sm sm:text-base font-extrabold text-[#0f2744] tracking-tight">One DC Co., Ltd.</div>
+            <div class="text-[11px] sm:text-xs font-medium text-slate-600">บริษัท วัน ดีซี จำกัด</div>
+          </div>
+        </div>
+        <button id="portalLogoutBtn" type="button" title="ออกจากระบบ" class="w-10 h-10 rounded-xl bg-slate-200/80 hover:bg-rose-100 hover:text-rose-700 hover:border-rose-300 border border-slate-300/80 text-slate-700 flex items-center justify-center transition cursor-pointer shadow-sm">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Portal Main Body -->
+      <div class="px-6 sm:px-9 py-6 sm:py-8 space-y-5 flex-1">
+        <!-- Greeting + Date Badge -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0f2744] tracking-tight">สวัสดี, <span id="portalUserName">ผู้ใช้งาน</span></h1>
+            <span id="portalDateBadge" class="inline-flex items-center px-3.5 py-1 rounded-full bg-slate-200/80 border border-slate-300/80 text-xs font-medium text-slate-700">วันที่เข้าใช้งาน: - | ระบบ IDC-4 PORTAL</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#dce8f1]/90 border border-slate-300/80 text-xs font-semibold text-[#1e3a5f]">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-sky-700 shrink-0"></i>
+            <span id="portalAnnouncementText">ประกาศ: ระบบและบริการ IDC-4 เปิดใช้งานตามปกติ</span>
+          </div>
+        </div>
+
+        <!-- Section Heading -->
+        <div class="pt-1">
+          <div class="text-sm sm:text-base font-extrabold text-[#0f2744] pb-2 border-b border-slate-300/70 relative">
+            <span>บริการองค์กร</span>
+            <span class="block h-[3px] w-20 bg-[#0f2744] rounded-full absolute left-0 -bottom-[1.5px]"></span>
+          </div>
+        </div>
+
+        <!-- 3 Service Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 pb-2">
+          <!-- Card 1: Construction Project Dashboard -->
+          <button type="button" data-portal-service="construction" class="portal-card group relative rounded-2xl p-6 pb-8 text-center flex flex-col items-center justify-between gap-3 cursor-pointer min-h-[210px]">
+            <div class="w-24 h-24 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-sm group-hover:scale-105 transition" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="60" cy="96" rx="46" ry="12" fill="#cbd5e1" opacity="0.55"/>
+                <rect x="22" y="64" width="66" height="28" rx="4" transform="rotate(-12 22 64)" fill="#3b82f6" fill-opacity="0.22" stroke="#1e3a5f" stroke-width="2.5"/>
+                <rect x="34" y="34" width="22" height="52" rx="2" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="2.5"/>
+                <rect x="52" y="24" width="20" height="60" rx="2" fill="#cbd5e1" stroke="#1e3a5f" stroke-width="2.5"/>
+                <path d="M39 42H51M39 50H51M39 58H51M57 34H67M57 42H67M57 50H67M57 58H67" stroke="#0f2744" stroke-width="2" stroke-linecap="round"/>
+                <path d="M84 82V26M84 26L62 34M84 26L102 31" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="94" y1="29" x2="94" y2="54" stroke="#1e3a5f" stroke-width="2"/>
+                <rect x="88" y="54" width="12" height="9" rx="1.5" fill="#fbbf24" stroke="#1e3a5f" stroke-width="2"/>
+                <path d="M68 88L96 74" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <div class="text-base sm:text-[17px] font-extrabold text-[#0f2744] leading-snug">Construction Project Dashboard</div>
+              <div class="text-xs font-medium text-slate-600">IDC-4 • ระบบติดตามงานก่อสร้าง</div>
+            </div>
+            <span class="px-4 py-1 rounded-full bg-slate-200/90 border border-slate-300 text-[#1e3a5f] text-[11px] font-bold absolute -bottom-3.5 left-1/2 -translate-x-1/2 shadow-sm">เร็วๆ นี้</span>
+          </button>
+
+          <!-- Card 2: Energy Usage Data Hub -->
+          <button type="button" data-portal-service="energy" class="portal-card group relative rounded-2xl p-6 pb-8 text-center flex flex-col items-center justify-between gap-3 cursor-pointer min-h-[210px]">
+            <div class="w-24 h-24 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-sm group-hover:scale-105 transition" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="26" y="34" width="66" height="46" rx="8" fill="#1e293b" stroke="#0f2744" stroke-width="3"/>
+                <path d="M36 68V58M46 68V52M56 68V60M66 68V48M76 68V54" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                <path d="M36 58L50 50L60 54L78 40" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="28" cy="38" r="14" fill="#0f2744" stroke="#1e293b" stroke-width="2.5"/>
+                <path d="M30 29L22 39H28L26 47L34 37H28L30 29Z" fill="#fbbf24"/>
+                <rect x="64" y="18" width="34" height="24" rx="6" fill="#0d9488" stroke="#0f2744" stroke-width="2.5"/>
+                <path d="M71 33L77 27L83 31L91 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="80" cy="78" r="18" fill="#f8fafc" stroke="#0f2744" stroke-width="3"/>
+                <path d="M68 82A13 13 0 0 1 92 82" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+                <path d="M80 79L88 71" stroke="#0f2744" stroke-width="3" stroke-linecap="round"/>
+                <text x="80" y="90" text-anchor="middle" fill="#0f2744" font-size="8" font-weight="800">ECO</text>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <div class="text-base sm:text-[17px] font-extrabold text-[#0f2744] leading-snug">Energy Usage Data Hub</div>
+              <div class="text-xs font-medium text-slate-600">IDC-4 • ระบบวิเคราะห์พลังงาน</div>
+            </div>
+            <span class="px-4 py-1 rounded-full bg-slate-200/90 border border-slate-300 text-[#1e3a5f] text-[11px] font-bold absolute -bottom-3.5 left-1/2 -translate-x-1/2 shadow-sm">เร็วๆ นี้</span>
+          </button>
+
+          <!-- Card 3: Face Rack And Layout (Active) -->
+          <button type="button" data-portal-service="facerack" class="portal-card group relative rounded-2xl p-6 pb-8 text-center flex flex-col items-center justify-between gap-3 cursor-pointer min-h-[210px] border-sky-700/50">
+            <div class="w-24 h-24 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-sm group-hover:scale-105 transition" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M36 46H22L16 38M36 60H18M36 74H22L16 82M84 46H98L104 38M84 60H102M84 74H98L104 82" stroke="#1e3a5f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="15" cy="37" r="3.5" fill="#14a895" stroke="#0f2744" stroke-width="1.5"/>
+                <circle cx="16" cy="60" r="3.5" fill="#38bdf8" stroke="#0f2744" stroke-width="1.5"/>
+                <circle cx="15" cy="83" r="3.5" fill="#14a895" stroke="#0f2744" stroke-width="1.5"/>
+                <circle cx="105" cy="37" r="3.5" fill="#14a895" stroke="#0f2744" stroke-width="1.5"/>
+                <circle cx="104" cy="60" r="3.5" fill="#38bdf8" stroke="#0f2744" stroke-width="1.5"/>
+                <circle cx="105" cy="83" r="3.5" fill="#14a895" stroke="#0f2744" stroke-width="1.5"/>
+                <rect x="36" y="22" width="48" height="76" rx="6" fill="#1e293b" stroke="#0f2744" stroke-width="3"/>
+                <rect x="42" y="30" width="36" height="10" rx="2" fill="#334155"/>
+                <rect x="42" y="45" width="36" height="10" rx="2" fill="#334155"/>
+                <rect x="42" y="60" width="36" height="10" rx="2" fill="#334155"/>
+                <rect x="42" y="75" width="36" height="10" rx="2" fill="#334155"/>
+                <circle cx="48" cy="35" r="2" fill="#34d399"/><circle cx="55" cy="35" r="2" fill="#38bdf8"/>
+                <circle cx="48" cy="50" r="2" fill="#34d399"/><circle cx="55" cy="50" r="2" fill="#fbbf24"/>
+                <circle cx="48" cy="65" r="2" fill="#34d399"/><circle cx="55" cy="65" r="2" fill="#38bdf8"/>
+                <circle cx="48" cy="80" r="2" fill="#34d399"/><circle cx="55" cy="80" r="2" fill="#34d399"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <div class="text-base sm:text-[17px] font-extrabold text-[#0f2744] leading-snug">Face Rack And Layout</div>
+              <div class="text-xs font-medium text-slate-600">IDC-4 • ผังตู้แร็คและอุปกรณ์</div>
+            </div>
+            <span class="px-5 py-1.5 rounded-full bg-[#0f2744] group-hover:bg-[#14a895] text-white text-[11px] font-bold absolute -bottom-3.5 left-1/2 -translate-x-1/2 shadow-md transition">เข้าสู่ระบบ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Portal Footer -->
+      <div class="px-6 sm:px-9 py-3 border-t border-slate-300/60 bg-white/45 flex items-center justify-between text-xs font-semibold text-slate-600">
+        <span id="portalClockText">--:-- น.</span>
+        <span class="tracking-wide text-[#0f2744]/80">IDC-4 ENTERPRISE PORTAL</span>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= PAGE 1.5: MAIN MENU (PHASE 1 & 2) ================= -->
   <section id="menuPage" class="hidden min-h-screen idc4-bg-app">
@@ -5578,8 +5739,49 @@
       } catch (e) {}
     }
 
+    const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    function renderPortalPage() {
+      const nameEl = document.getElementById('portalUserName');
+      const dateEl = document.getElementById('portalDateBadge');
+      const annEl = document.getElementById('portalAnnouncementText');
+      const clockEl = document.getElementById('portalClockText');
+      let displayName = currentUser ? (currentUser.displayName || currentUser.username) : 'ผู้ใช้งาน';
+      try {
+        const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}');
+        if (s.displayName && (!currentUser || !currentUser.displayName)) displayName = s.displayName;
+      } catch (e) {}
+      if (nameEl) nameEl.textContent = displayName || 'ผู้ใช้งาน';
+      const now = new Date();
+      const dStr = `${now.getDate()} ${THAI_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      if (dateEl) dateEl.textContent = `วันที่เข้าใช้งาน: ${dStr} | ระบบ IDC-4 PORTAL`;
+      if (annEl) annEl.textContent = `ประกาศ: ระบบและบริการ IDC-4 เปิดใช้งานตามปกติ (${now.getFullYear()})`;
+      if (clockEl) {
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        clockEl.textContent = `${hh}:${mm} น.`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+    document.getElementById('portalLogoutBtn')?.addEventListener('click', () => logoutUser(false));
+    document.querySelectorAll('[data-portal-service]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const svc = btn.dataset.portalService;
+        if (svc === 'facerack') {
+          navigateTo('menu');
+        } else if (svc === 'construction') {
+          showToast('ระบบ Construction Project Dashboard อยู่ระหว่างการพัฒนา — พร้อมใช้งานเร็วๆ นี้');
+        } else if (svc === 'energy') {
+          showToast('ระบบ Energy Usage Data Hub อยู่ระหว่างการพัฒนา — พร้อมใช้งานเร็วๆ นี้');
+        }
+      });
+    });
+    setInterval(() => {
+      if (currentPage === 'portal') renderPortalPage();
+    }, 30000);
+
     function buildHashForRoute(page, phase, rackId) {
       if (page === 'login') return '#login';
+      if (page === 'portal') return '#portal';
       if (page === 'menu') return '#menu';
       if (page === 'hall') return `#hall-p${phase}`;
       if (page === 'facerack') return `#facerack-p${phase}${rackId ? '?rack=' + encodeURIComponent(rackId) : ''}`;
@@ -5592,6 +5794,7 @@
       const [routePart, queryPart] = raw.split('?');
       const params = new URLSearchParams(queryPart || '');
       const rackParam = params.get('rack');
+      if (routePart === 'portal') return { page: 'portal', phase: currentPhase, rackId: null };
       if (routePart === 'menu') return { page: 'menu', phase: currentPhase, rackId: null };
       if (routePart === 'hall-p1') return { page: 'hall', phase: 1, rackId: null };
       if (routePart === 'hall-p2') return { page: 'hall', phase: 1, rackId: null };
@@ -5646,12 +5849,14 @@
       if (page !== 'hall' && isHall3dFullscreen) setHall3dFullscreen(false);
       currentPage = page;
       if (page === 'login') {
-        document.documentElement.classList.remove('has-active-session', 'on-facerack');
+        document.documentElement.classList.remove('has-active-session', 'on-facerack', 'on-portal');
       } else {
         document.documentElement.classList.add('has-active-session');
         document.documentElement.classList.toggle('on-facerack', page === 'facerack');
+        document.documentElement.classList.toggle('on-portal', page === 'portal');
       }
       document.getElementById('loginPage').classList.toggle('hidden', page !== 'login');
+      document.getElementById('portalPage')?.classList.toggle('hidden', page !== 'portal');
       document.getElementById('menuPage').classList.toggle('hidden', page !== 'menu');
       document.getElementById('dataHallPage').classList.toggle('hidden', page !== 'hall');
       document.getElementById('facerackPage').classList.toggle('hidden', page !== 'facerack');
@@ -5666,7 +5871,9 @@
         }
       }
 
-      if (page === 'menu') {
+      if (page === 'portal') {
+        renderPortalPage();
+      } else if (page === 'menu') {
         document.getElementById('menuUserBadge').textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
         const dUserEl = document.getElementById('menuDesktopUserBadge');
         if (dUserEl) dUserEl.textContent = `ผู้ใช้: ${currentUser ? currentUser.username : '-'}`;
@@ -7947,15 +8154,20 @@
         }
       }
 
-      function completeLogin(uname) {
+      function completeLogin(uname, displayName) {
         errorBox?.classList.add('hidden');
         errorBox?.classList.remove('flex');
         closeLoginModal();
-        currentUser = { username: uname };
+        currentUser = { username: uname, displayName: displayName || uname };
         saveSession(uname);
+        try {
+          const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}');
+          s.displayName = displayName || uname;
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+        } catch (e) {}
         const staffEl = document.getElementById('inpStaffName');
         if (staffEl) staffEl.value = uname;
-        navigateTo('menu');
+        navigateTo('portal');
       }
 
       loginForm?.addEventListener('submit', (e) => {
@@ -7991,7 +8203,7 @@
             }
             sessionStorage.setItem(TOKEN_KEY, res.token);
             if (passwordInput) passwordInput.value = '';
-            completeLogin(res.user.username);
+            completeLogin(res.user.username, res.user.displayName);
             syncWithServer();
           })
           .catch(err => showLoginError(err.message));
@@ -8025,7 +8237,7 @@
             document.getElementById('login-view')?.classList.remove('hidden');
             if (passwordInput) passwordInput.value = '';
             sessionStorage.setItem(TOKEN_KEY, res.token);
-            completeLogin(res.user.username);
+            completeLogin(res.user.username, res.user.displayName);
             syncWithServer();
             showToast('ตั้งรหัสผ่านใหม่และเข้ารหัสเรียบร้อยแล้ว');
           })
@@ -8103,6 +8315,7 @@
         el.classList.remove('dp-nav-active');
       });
       let selector = '[data-dp-nav="menu"]';
+      if (page === 'portal') selector = '[data-dp-nav="portal"]';
       if (page === 'hall') selector = `[data-dp-hall-mode="${hallMode}"]`;
       else if (page === 'facerack') selector = `[data-dp-facerack-mode="${viewMode}"]`;
       document.querySelector(`#dpGlobalSidebar ${selector}`)?.classList.add('dp-nav-active');
@@ -8694,7 +8907,7 @@
             }
 
             const hashRoute = parseHashRoute();
-            const targetPage = (hashRoute && hashRoute.page) || savedNav.page || 'menu';
+            const targetPage = (hashRoute && hashRoute.page) || savedNav.page || 'portal';
             const targetPhase = (hashRoute && hashRoute.phase) || savedNav.phase || 1;
             const targetRack = (hashRoute && hashRoute.rackId) || savedNav.selectedRackId;
             if (targetRack && state.rackMap[targetRack]) {
