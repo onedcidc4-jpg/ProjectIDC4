@@ -225,7 +225,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Construction Project Dashboard</h1>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
-              INET-IDC4 Khon Kaen • v6 Site Ops
+              INET-IDC4 Khon Kaen
             </span>
           </div>
           <p class="text-xs text-slate-400 truncate">Master Timeline: ก.ย. 2026 – เม.ย. 2028 (20 เดือน / W1–W87) • สัญญาก่อสร้างเสร็จ 30 พ.ย. 2570</p>
@@ -251,12 +251,6 @@
         <button id="btnPrintReport" type="button" class="no-print glass-header-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-100 transition cursor-pointer" title="พิมพ์หรือบันทึกเป็น PDF รายงานประจำสัปดาห์">
           <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-400"></i>
           <span class="hidden sm:inline">พิมพ์รายงาน</span>
-        </button>
-
-        <button id="btnOpenDbModal" type="button" class="no-print glass-header-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-100 transition cursor-pointer">
-          <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span class="hidden sm:inline">JSON / Google Sheets</span>
-          <span class="sm:hidden">ข้อมูล</span>
         </button>
 
         <button id="btnAddTaskHeader" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white shadow-lg shadow-blue-600/30 transition cursor-pointer">
@@ -2178,7 +2172,7 @@
       });
 
       document.getElementById("btnAddTaskHeader").addEventListener("click", () => openTaskModal(null));
-      document.getElementById("btnOpenDbModal").addEventListener("click", openDbModal);
+      document.getElementById("btnOpenDbModal")?.addEventListener("click", openDbModal);
 
       document.querySelectorAll(".view-mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {

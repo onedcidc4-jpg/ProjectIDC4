@@ -296,6 +296,7 @@ function handleRegisterPassword(body) {
     const values = sh.getDataRange().getValues();
     const headers = values[0].map(String);
     const idIdx = headers.indexOf('id');
+    const userIdx = headers.indexOf('username');
     const pwIdx = headers.indexOf('password');
     let regIdx = headers.indexOf('registered');
     if (regIdx < 0) {
@@ -303,8 +304,13 @@ function handleRegisterPassword(body) {
       sh.getRange(1, regIdx + 1).setValue('registered');
     }
 
+    const targetUsername = String(regInfo.username || '').trim().toLowerCase();
     for (let i = 1; i < values.length; i++) {
-      if (String(values[i][idIdx]) === String(regInfo.id)) {
+      const rowUsername = userIdx >= 0 ? String(values[i][userIdx] || '').trim().toLowerCase() : '';
+      const matched = (userIdx >= 0 && targetUsername)
+        ? (rowUsername === targetUsername)
+        : (String(values[i][idIdx]) === String(regInfo.id));
+      if (matched) {
         const encrypted = hashPasswordGAS(newPassword);
         sh.getRange(i + 1, pwIdx + 1).setValue(encrypted);
         sh.getRange(i + 1, regIdx + 1).setValue('TRUE');
